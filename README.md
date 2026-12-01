@@ -25,6 +25,10 @@ Want to share your gameplay? Stream the VGC software on Discord to showcase your
 - Select you Capture Card Microfone Source
 - Have fun
 
+### Linux (.deb) 🐧
+
+You can turn the Linux build into an installable `.deb` package. Once it's installed, VGC shows up in your app menu with its icon. See [packaging/linux](packaging/linux/README.md).
+
 ## Troubleshooting 🚧
 If you experience any audio issues with the new engine, please check your settings.json.
 Try changing the "audioDelay": 0.01 value to 0.02 or slightly higher until the problem is resolved. 

@@ -1,0 +1,66 @@
+#!/bin/sh
+# VideoGameCapture launcher (installed as /usr/bin/videogamecapture).
+#
+# VGC saves Settings.json and its Screenshots folder next to its own executable.
+# The installed copy in @APP_DIR@ is read-only for normal users, so the game is
+# started from a per-user folder that mirrors the install with symlinks. Unity
+# then treats that folder as the app folder and writes its files there.
+set -eu
+
+APP_DIR="@APP_DIR@"
+APP_EXE="@APP_EXE@"
+WM_CLASS="videogamecapture"
+
+RUN_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/videogamecapture"
+mkdir -p "$RUN_DIR"
+
+setup_screenshots() {
+    link="$RUN_DIR/Screenshots"
+    if [ ! -e "$link" ] && [ ! -L "$link" ]; then
+        pics=$(xdg-user-dir PICTURES 2>/dev/null || true)
+        if [ -z "$pics" ] || [ "$pics" = "$HOME" ]; then
+            pics="$HOME/Pictures"
+        fi
+        mkdir -p "$pics/VideoGameCapture"
+        ln -s "$pics/VideoGameCapture" "$link"
+    elif [ -L "$link" ]; then
+        # Recreate the target if the user deleted it.
+        mkdir -p "$(readlink "$link")"
+    fi
+}
+
+setup_screenshots
+
+if [ "${1:-}" = "--open-screenshots" ]; then
+    exec xdg-open "$(readlink -f "$RUN_DIR/Screenshots")"
+fi
+
+# Remove leftovers from a previously installed version (dangling links, old stubs).
+for f in "$RUN_DIR"/*; do
+    name=$(basename "$f")
+    [ "$name" = "Screenshots" ] && continue
+    if [ -L "$f" ] && [ ! -e "$f" ]; then
+        rm -f "$f"
+    elif [ -f "$f" ] && [ ! -L "$f" ] && [ "${name%.x86_64}" != "$name" ] && [ "$name" != "$APP_EXE" ]; then
+        rm -f "$f"
+    fi
+done
+
+# Link everything from the install, but copy the small launcher binary itself so
+# Unity resolves its data folder (and Settings.json) relative to RUN_DIR.
+for src in "$APP_DIR"/*; do
+    name=$(basename "$src")
+    [ "$name" = "$APP_EXE" ] && continue
+    ln -sfn "$src" "$RUN_DIR/$name"
+done
+if ! cmp -s "$APP_DIR/$APP_EXE" "$RUN_DIR/$APP_EXE"; then
+    install -m 755 "$APP_DIR/$APP_EXE" "$RUN_DIR/$APP_EXE"
+fi
+
+# Give the window a stable class/app-id so the desktop shows the VGC icon
+# instead of a generic one.
+export SDL_VIDEO_X11_WMCLASS="${SDL_VIDEO_X11_WMCLASS:-$WM_CLASS}"
+export SDL_VIDEO_WAYLAND_WMCLASS="${SDL_VIDEO_WAYLAND_WMCLASS:-$WM_CLASS}"
+
+cd "$RUN_DIR"
+exec "./$APP_EXE" "$@"

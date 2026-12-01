@@ -1,0 +1,19 @@
+[Desktop Entry]
+Type=Application
+Version=1.5
+Name=VideoGameCapture
+GenericName=Capture Card Viewer
+Comment=Play your consoles through a capture card with minimal delay
+Exec=videogamecapture
+Icon=videogamecapture
+Terminal=false
+Categories=AudioVideo;Video;Player;
+Keywords=capture;capture card;hdmi;console;switch;playstation;xbox;elgato;stream;obs;discord;
+StartupNotify=true
+StartupWMClass=videogamecapture
+SingleMainWindow=true
+Actions=open-screenshots;
+
+[Desktop Action open-screenshots]
+Name=Open Screenshots Folder
+Exec=videogamecapture --open-screenshots
