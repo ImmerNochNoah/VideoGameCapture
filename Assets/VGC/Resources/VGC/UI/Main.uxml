@@ -1,0 +1,87 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:VisualElement name="root" class="vgc-root" picking-mode="Ignore">
+
+        <!-- Clicks on the video itself: double-click toggles fullscreen, single click closes the drawer. -->
+        <ui:VisualElement name="hit" class="hit-layer" />
+
+        <!-- Centered state message (no device, no signal, error) -->
+        <ui:VisualElement name="message" class="message hidden" picking-mode="Ignore">
+            <ui:VisualElement name="message-icon" class="message-icon" picking-mode="Ignore" />
+            <ui:Label name="message-title" class="message-title" picking-mode="Ignore" />
+            <ui:Label name="message-detail" class="message-detail" picking-mode="Ignore" />
+            <ui:Button name="message-action" class="btn btn-primary hidden" />
+        </ui:VisualElement>
+
+        <!-- First run -->
+        <ui:VisualElement name="welcome" class="welcome hidden">
+            <ui:VisualElement class="card welcome-card">
+                <ui:VisualElement class="welcome-logo" />
+                <ui:Label text="Welcome to VideoGameCapture" class="welcome-title" />
+                <ui:Label text="Pick your capture card and its audio input to start playing with near-zero delay." class="welcome-subtitle" />
+                <ui:DropdownField name="welcome-video" label="Capture device" class="field" />
+                <ui:DropdownField name="welcome-audio" label="Audio input" class="field" />
+                <ui:Button name="welcome-start" text="Start" class="btn btn-primary btn-wide" />
+                <ui:Label text="You can change everything later in Settings (Esc)." class="hint" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Top-left status -->
+        <ui:VisualElement name="status" class="status chrome" picking-mode="Ignore">
+            <ui:VisualElement name="status-dot" class="status-dot" picking-mode="Ignore" />
+            <ui:Label name="status-name" class="status-name" picking-mode="Ignore" />
+            <ui:Label name="status-format" class="status-format" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <!-- Update banner -->
+        <ui:VisualElement name="banner" class="banner hidden">
+            <ui:VisualElement class="banner-icon" />
+            <ui:Label name="banner-text" class="banner-text" />
+            <ui:Button name="banner-view" text="Download" class="btn btn-primary btn-small" />
+            <ui:Button name="banner-skip" text="Skip this version" class="btn btn-ghost btn-small" />
+            <ui:Button name="banner-close" class="icon-btn icon-close btn-small-icon" />
+        </ui:VisualElement>
+
+        <!-- Stats overlay (F3) -->
+        <ui:VisualElement name="stats" class="stats hidden" picking-mode="Ignore">
+            <ui:Label name="stats-text" class="stats-text" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <!-- Volume OSD -->
+        <ui:VisualElement name="osd" class="osd" picking-mode="Ignore">
+            <ui:VisualElement name="osd-icon" class="osd-icon icon-volume" picking-mode="Ignore" />
+            <ui:VisualElement class="osd-track" picking-mode="Ignore">
+                <ui:VisualElement name="osd-fill" class="osd-fill" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:Label name="osd-value" class="osd-value" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <!-- Bottom control dock -->
+        <ui:VisualElement name="dock" class="dock chrome">
+            <ui:Button name="dock-mute" class="icon-btn icon-volume" tooltip="Mute (M)" />
+            <ui:VisualElement class="dock-volume">
+                <ui:Slider name="dock-volume" low-value="0" high-value="1" class="volume-slider" />
+                <ui:VisualElement class="meter">
+                    <ui:VisualElement name="dock-meter" class="meter-fill" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="dock-sep" />
+            <ui:Button name="dock-screenshot" class="icon-btn icon-screenshot" tooltip="Screenshot (F9)" />
+            <ui:Button name="dock-resync" class="icon-btn icon-resync" tooltip="Resync audio (Ctrl+R)" />
+            <ui:Button name="dock-fullscreen" class="icon-btn icon-fullscreen" tooltip="Fullscreen (F11)" />
+            <ui:Button name="dock-settings" class="icon-btn icon-settings" tooltip="Settings (Esc)" />
+        </ui:VisualElement>
+
+        <!-- Toasts -->
+        <ui:VisualElement name="toasts" class="toasts" picking-mode="Ignore" />
+
+        <!-- Settings drawer -->
+        <ui:VisualElement name="drawer" class="drawer">
+            <ui:VisualElement class="drawer-header">
+                <ui:Label text="Settings" class="drawer-title" />
+                <ui:Button name="drawer-close" class="icon-btn icon-close" tooltip="Close (Esc)" />
+            </ui:VisualElement>
+            <ui:VisualElement name="tabs" class="tabs" />
+            <ui:ScrollView name="pages" class="pages" horizontal-scroller-visibility="Hidden" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
