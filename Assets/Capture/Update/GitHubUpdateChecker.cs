@@ -2,10 +2,9 @@ using UnityEngine;
 using UnityEngine.Networking;
 using System.Collections;
 using System;
-using Unity.VisualScripting;
 
 [Serializable]
-public class GitHubRelease // Hilfsklasse für das JSON-Parsing
+public class GitHubRelease // Hilfsklasse fÃ¼r das JSON-Parsing
 {
     public string tag_name;
 }

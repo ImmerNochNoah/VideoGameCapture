@@ -178,8 +178,8 @@ Description: Play your consoles through a capture card with minimal delay
  your monitor with minimal to no delay, so you can play directly through it.
  Stream the window on Discord or add it as a source in OBS.
  .
- Settings are stored in ~/.local/share/videogamecapture and screenshots are
- saved to ~/Pictures/VideoGameCapture.
+ Settings are stored in ~/.config/unity3d/ImmerNochNoah/VideoGameCapture and
+ screenshots are saved to ~/Pictures/VideoGameCapture.
 EOF
 
 # Directories must not inherit the build user's umask (e.g. group-writable).

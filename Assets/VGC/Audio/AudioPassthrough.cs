@@ -190,6 +190,7 @@ namespace VGC
 
         void Update()
         {
+            if (_app == null) return;
             if (!_fmodAvailable) return;
             float now = Time.unscaledTime;
 
@@ -388,6 +389,7 @@ namespace VGC
 
         void ApplyOutputDevice(bool restartIfRunning)
         {
+            if (!_fmodAvailable) return;
             var s = _app.Settings.Data;
             int idx = FindDevice(_outputs, s.audioOutputGuid, s.audioOutput);
             int driver = idx >= 0 ? _outputs[idx].Index : 0; // 0 = system default

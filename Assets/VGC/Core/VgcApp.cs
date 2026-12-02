@@ -65,16 +65,27 @@ namespace VGC
             View = gameObject.AddComponent<MainView>();
             Hotkeys = gameObject.AddComponent<HotkeyService>();
 
-            Display.Init(this);
-            Capture.Init(this);
-            Presenter.Init(this);
-            Audio.Init(this);
-            Screenshots.Init(this);
-            Updates.Init(this);
-            View.Init(this);
-            Hotkeys.Init(this);
+            // Each service starts in isolation: one failing (e.g. no FMOD) must not take the others down.
+            SafeInit("Display", () => Display.Init(this));
+            SafeInit("Capture", () => Capture.Init(this));
+            SafeInit("Presenter", () => Presenter.Init(this));
+            SafeInit("Audio", () => Audio.Init(this));
+            SafeInit("Screenshots", () => Screenshots.Init(this));
+            SafeInit("Updates", () => Updates.Init(this));
+            SafeInit("UI", () => View.Init(this));
+            SafeInit("Hotkeys", () => Hotkeys.Init(this));
 
             Debug.Log($"[VGC] VideoGameCapture {Application.version} started. Settings: {Settings.FilePath}");
+        }
+
+        static void SafeInit(string name, Action init)
+        {
+            try { init(); }
+            catch (Exception e)
+            {
+                Debug.LogError($"[VGC] {name} failed to start: {e.Message}");
+                Debug.LogException(e);
+            }
         }
 
         void Update()
@@ -102,7 +113,7 @@ namespace VGC
         {
             if (string.IsNullOrEmpty(path)) return;
             try { System.IO.Directory.CreateDirectory(path); } catch { /* best effort */ }
-            Application.OpenURL(new Uri(path).AbsoluteUri);
+            Application.OpenURL(new Uri(System.IO.Path.GetFullPath(path)).AbsoluteUri);
         }
     }
 }

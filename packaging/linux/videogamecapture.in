@@ -1,10 +1,11 @@
 #!/bin/sh
 # VideoGameCapture launcher (installed as /usr/bin/videogamecapture).
 #
-# VGC saves Settings.json and its Screenshots folder next to its own executable.
-# The installed copy in @APP_DIR@ is read-only for normal users, so the game is
-# started from a per-user folder that mirrors the install with symlinks. Unity
-# then treats that folder as the app folder and writes its files there.
+# Since 0.1.0 VGC keeps its settings in Unity's per-user folder
+# (~/.config/unity3d/ImmerNochNoah/VideoGameCapture) and saves screenshots to
+# ~/Pictures/VideoGameCapture by itself. The game is still started from a per-user
+# folder that mirrors the install with symlinks, so the Settings.json of older
+# versions in that folder is found and migrated on first start.
 set -eu
 
 APP_DIR="@APP_DIR@"

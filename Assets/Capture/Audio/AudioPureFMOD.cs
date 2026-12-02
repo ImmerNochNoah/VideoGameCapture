@@ -1,6 +1,5 @@
 using FMOD;
 using FMODUnity;
-using NUnit.Framework;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
@@ -100,7 +99,7 @@ public class AudioPureFMOD : MonoBehaviour
 
             if (distance < (sampleRate * 0.005f) || distance > (sampleRate * 0.2f))
             {
-                Debug.LogWarning("[VGC Audio] Extremer Lag! Harter Resync wird durchgeführt.");
+                Debug.LogWarning("[VGC Audio] Extremer Lag! Harter Resync wird durchgefÃ¼hrt.");
                 uint newPlayPos = (recordPos >= idealDelay) ? (recordPos - idealDelay) : (bufferSamples - idealDelay + recordPos);
                 _captureChannel.setPosition(newPlayPos, FMOD.TIMEUNIT.PCM);
                 _captureChannel.setFrequency(baseFrequency); 

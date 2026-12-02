@@ -80,6 +80,7 @@ namespace VGC
 
         void Update()
         {
+            if (_app == null) return;
             float now = Time.unscaledTime;
 
             if (now >= _nextDevicePoll)

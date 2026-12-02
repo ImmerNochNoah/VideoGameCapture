@@ -47,7 +47,7 @@
     opacity: 0;
 }
 .vgc-root.idle .dock {
-    translate: 0 24px;
+    translate: -50% 24px;
 }
 
 /* ---------------------------------------------------------------- icons */
@@ -361,7 +361,7 @@
 .tab.selected { background-color: var(--accent); color: rgb(255, 255, 255); -unity-font-style: bold; }
 
 .pages { flex-grow: 1; }
-.pages > .unity-scroll-view__content-viewport > .unity-scroll-view__content-container { padding: 14px 24px 40px 24px; }
+.pages .unity-scroll-view__content-container { padding: 14px 24px 40px 24px; }
 
 .section-title {
     margin: 18px 0 8px 0;
@@ -388,18 +388,18 @@
 
 /* ---------------------------------------------------------------- built-in controls, restyled */
 
-.field, .unity-base-field {
+.field {
     margin: 6px 0;
     flex-direction: column;
 }
-.unity-base-field__label {
+.field > .unity-base-field__label {
     min-width: 0;
     margin-bottom: 5px;
     color: var(--text-dim);
     font-size: 13px;
 }
-.unity-toggle { flex-direction: row; }
-.unity-toggle > .unity-base-field__label { flex-grow: 1; margin-bottom: 0; color: var(--text); font-size: 15px; }
+.unity-toggle { margin: 8px 0; flex-direction: row; align-items: center; }
+.unity-toggle > .unity-base-field__label { flex-grow: 1; min-width: 0; color: var(--text); font-size: 15px; }
 
 .unity-base-popup-field__input,
 .unity-base-text-field__input {

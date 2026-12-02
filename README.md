@@ -21,20 +21,61 @@ Want to share your gameplay? Stream the VGC software on Discord to showcase your
 
 - Download the latest Version of VGC from [Itch.io](https://immernochnoah.itch.io/videogamecapture)
 - Open the .rar file and click on the VideoGameCapture.exe
-- Select your Capture Card
-- Select you Capture Card Microfone Source
+- On first start, pick your capture card and its audio input in the welcome screen
 - Have fun
+
+### Windows installer 🪟
+
+Releases can ship as a regular `VideoGameCapture-<version>-Setup.exe`, with a Start menu entry, optional desktop shortcut, uninstaller and in-place upgrades. No admin rights are needed. To build one from a Unity build, see [packaging/windows](packaging/windows/README.md).
 
 ### Linux (.deb) 🐧
 
 You can turn the Linux build into an installable `.deb` package. Once it's installed, VGC shows up in your app menu with its icon. See [packaging/linux](packaging/linux/README.md).
 
-## Troubleshooting 🚧
-If you experience any audio issues with the new engine, please check your settings.json.
-Try changing the "audioDelay": 0.01 value to 0.02 or slightly higher until the problem is resolved. 
+## Features ✨
 
-Important: Do not set this value higher than 0.30!
-    
+- **Low-latency mode** (default): no V-Sync wait and a single queued frame, so each capture frame hits the screen as soon as it arrives. Switch to *Smooth (V-Sync)* in Settings → Display if you see tearing.
+- **Audio passthrough** with continuous drift correction, a live input level meter and adjustable delay (applied instantly, no restart).
+- **Plug and play**: unplugging or replugging the capture card or its audio is detected and recovered automatically. A "No signal" screen shows when the console is off.
+- **Picture controls**: limited/full range fix, brightness, contrast, saturation.
+- **Scaling**: fit, fill, stretch, or integer (pixel-perfect) with smooth or sharp filtering, and an aspect override (auto, 16:9, 4:3).
+- **Screenshots** at the card's full resolution without menus, saved to `Pictures/VideoGameCapture` without stalling the game.
+- **Performance stats** overlay (F3): render fps, capture fps, the real negotiated format and the audio buffer.
+- Settings are saved automatically while you change them.
+
+## Keyboard shortcuts ⌨️
+
+| Key | Action |
+|---|---|
+| Esc | Open or close settings |
+| F11 / F5 / double-click | Toggle fullscreen |
+| F9 | Save screenshot |
+| M | Mute / unmute |
+| ↑ / ↓ / mouse wheel | Volume |
+| Ctrl + R | Resync audio |
+| F3 | Performance stats |
+
+## Troubleshooting 🚧
+
+- **Audio crackles:** raise *Audio delay* in Settings → Audio a little (40–80 ms works for most cards).
+- **Grey blacks / washed-out picture:** Settings → Picture → Range conversion → *Limited → Full*.
+- **"Couldn't open the capture device":** another app (OBS, Discord, a browser) is using the card. Close it and press *Try again*.
+
+Settings live in the per-user data folder (Settings → About → *Open settings folder*):
+
+- Windows: `%USERPROFILE%\AppData\LocalLow\ImmerNochNoah\VideoGameCapture\settings.json`
+- Linux: `~/.config/unity3d/ImmerNochNoah/VideoGameCapture/settings.json`
+
+Settings from versions before 0.1.0 (`Settings.json` next to the executable) are migrated automatically on first start.
+
+## Building from source 🧱
+
+1. Install **Unity 2022.3.20f1** (any 2022.3 LTS should work).
+2. Download **FMOD for Unity 2.02** from [fmod.com](https://www.fmod.com/download) and import the `.unitypackage` (it isn't included in this repo because of its license). Point the FMOD settings at `FMOD_VGC/Build`, or use the banks in `Assets/StreamingAssets`.
+3. Open `Assets/Scenes/SampleScene.unity` and press Play.
+
+The app code lives in `Assets/VGC`. `AppBootstrap` takes over the scene at startup: it builds the UI Toolkit interface (`Assets/VGC/Resources/VGC/UI`) and the capture, audio and display services. The old scripts in `Assets/Capture` are disabled at runtime and kept only so the scene loads cleanly.
+
 ## Requirements 📑
 
 - Capture card should support 1920p+.

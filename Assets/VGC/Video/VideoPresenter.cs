@@ -81,6 +81,7 @@ namespace VGC
 
         void Update()
         {
+            if (_app == null) return;
             if (Screen.width != _lastScreenW || Screen.height != _lastScreenH) Relayout();
         }
 

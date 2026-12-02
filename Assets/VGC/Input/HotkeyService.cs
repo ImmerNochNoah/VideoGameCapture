@@ -27,6 +27,7 @@ namespace VGC
 
         void Update()
         {
+            if (_app == null || _app.View == null) return;
             var view = _app.View;
 
             if (view.IsTyping)
@@ -50,8 +51,12 @@ namespace VGC
             }
 
             float step = 0f;
-            if (Input.GetKeyDown(KeyCode.UpArrow)) step += VolumeStep;
-            if (Input.GetKeyDown(KeyCode.DownArrow)) step -= VolumeStep;
+            // With the drawer open, arrow keys belong to the focused setting (slider, dropdown).
+            if (!view.IsDrawerOpen)
+            {
+                if (Input.GetKeyDown(KeyCode.UpArrow)) step += VolumeStep;
+                if (Input.GetKeyDown(KeyCode.DownArrow)) step -= VolumeStep;
+            }
             float wheel = Input.mouseScrollDelta.y;
             if (wheel != 0f && !view.IsPointerOverPanel) step += Mathf.Sign(wheel) * VolumeStep;
 
