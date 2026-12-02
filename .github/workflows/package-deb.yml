@@ -1,0 +1,49 @@
+# Packages a Linux player that was built on a developer machine into a .deb and attaches it to a
+# release. Use it when the player is built locally instead of by release.yml (which needs Unity
+# licence secrets):
+#   1. Build the Linux player (VGC.EditorTools.PlayerBuild.Linux) and pack the folder's contents
+#      as VideoGameCapture-<version>-linux-player.tar.gz.
+#   2. Upload that file to the release:  gh release upload v<version> <file>
+#   3. Run this workflow with the tag. It attaches the .deb and removes the player archive.
+name: Package Linux .deb
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, e.g. v0.1.0
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  deb:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+      - name: Resolve version
+        id: version
+        run: |
+          version="${TAG#v}"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "tag must look like v1.2.3"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Download the player
+        run: |
+          archive="VideoGameCapture-${{ steps.version.outputs.version }}-linux-player.tar.gz"
+          gh release download "$TAG" --pattern "$archive" --dir .
+          mkdir player
+          tar -xzf "$archive" -C player
+      - name: Install packaging tools
+        run: sudo apt-get update && sudo apt-get install -y python3-pil dpkg
+      - name: Build .deb
+        run: bash packaging/linux/build-deb.sh --version ${{ steps.version.outputs.version }} --output out player
+      - name: Attach the .deb and remove the player archive
+        run: |
+          gh release upload "$TAG" out/*.deb --clobber
+          gh release delete-asset "$TAG" "VideoGameCapture-${{ steps.version.outputs.version }}-linux-player.tar.gz" --yes
