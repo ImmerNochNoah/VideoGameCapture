@@ -1,49 +1,69 @@
-using System;
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class VolumeBar : MonoBehaviour
 {
-    private float nextActionTime = 10f;
-    float timePassed = 0f;
-
-    bool inactive;
+    private const float AutoHideDelaySeconds = 1.5f;
 
     public Slider volumeBar;
-
     public VideoGameCaptureController vgc;
-
     public ScreenAnimation screenAnimation;
+
+    private float _hideAtUnscaledTime;
+    private bool _isHiding;
 
     public void UpdateVolumeBar()
     {
-        volumeBar.value = vgc.audioPureFMOD.volume;
-        //captureController.playSound(soundChangedAudioClip, volumeBar.value);
-        vgc.audioPureFMOD.PlaySoundEffektByName("UI_CLICK");
-        inactive = false;
+        SyncSliderValue();
+        if (vgc != null && vgc.audioPureFMOD != null)
+        {
+            vgc.audioPureFMOD.PlaySoundEffektByName("UI_CLICK");
+        }
+
+        _hideAtUnscaledTime = Time.unscaledTime + AutoHideDelaySeconds;
+        if (_isHiding)
+        {
+            _isHiding = false;
+            if (screenAnimation != null)
+            {
+                screenAnimation.show(true);
+            }
+        }
     }
 
     private void OnEnable()
     {
-        inactive = false;
-        volumeBar.value = vgc.soundVolume;
+        _isHiding = false;
+        _hideAtUnscaledTime = Time.unscaledTime + AutoHideDelaySeconds;
+        SyncSliderValue();
 
-        StartCoroutine(CheckIfInactive());
-        screenAnimation.show(true);
+        if (screenAnimation != null)
+        {
+            screenAnimation.show(true);
+        }
     }
 
-    IEnumerator CheckIfInactive()
+    private void Update()
     {
-        yield return new WaitForSeconds(1.5f);
-        if (inactive)
+        if (!_isHiding && Time.unscaledTime >= _hideAtUnscaledTime)
         {
-            screenAnimation.show(false);
-        } else
-        {
-            inactive = true;
-            StartCoroutine(CheckIfInactive());
+            _isHiding = true;
+            if (screenAnimation != null)
+            {
+                screenAnimation.show(false);
+            }
+            else
+            {
+                gameObject.SetActive(false);
+            }
         }
+    }
+
+    private void SyncSliderValue()
+    {
+        if (volumeBar == null || vgc == null) return;
+
+        float currentVolume = vgc.audioPureFMOD != null ? vgc.audioPureFMOD.volume : vgc.soundVolume;
+        volumeBar.SetValueWithoutNotify(Mathf.Clamp(currentVolume, volumeBar.minValue, volumeBar.maxValue));
     }
 }

@@ -1,11 +1,5 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
-
-/*
- * This is the OLD Animation class that is currently used for the Normal Settings UI. In the future it gets replaced by the new Animation class
- */
 public class SettingsAnimation : MonoBehaviour
 {
     public void showSettings(bool show)
@@ -22,21 +16,33 @@ public class SettingsAnimation : MonoBehaviour
     {
         LeanTween.cancel(gameObject);
         gameObject.SetActive(true);
-        Vector3 vector3 = transform.position;
-        vector3.x = -512f;
-        transform.position = vector3;
+        Vector3 pos = transform.position;
+        pos.x = -512f;
+        transform.position = pos;
 
-        LeanTween.moveX(gameObject, 0f, 0.15f);
+        LeanTween.moveX(gameObject, 0f, 0.15f).setIgnoreTimeScale(true);
     }
 
     private void stopAnimation()
     {
+        if (!gameObject.activeSelf) return;
+
         LeanTween.cancel(gameObject);
-        LeanTween.moveX(gameObject, -512f, 0.15f).setOnComplete(hideSettingsMenu);
+        LeanTween.moveX(gameObject, -512f, 0.15f)
+            .setIgnoreTimeScale(true)
+            .setOnComplete(hideSettingsMenu);
     }
 
     private void hideSettingsMenu()
     {
-        gameObject.SetActive(false);
+        if (this != null && gameObject != null)
+        {
+            gameObject.SetActive(false);
+        }
+    }
+
+    private void OnDestroy()
+    {
+        LeanTween.cancel(gameObject);
     }
 }

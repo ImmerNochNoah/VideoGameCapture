@@ -1,26 +1,33 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class OpenCaptureCardSettingsButton : MonoBehaviour
 {
     public ScreenAnimation screenAnimation;
     public GameObject captureCardSettings;
+
     public void clickButton()
     {
-        bool show = !captureCardSettings.active;
-        screenAnimation.show(show);
+        if (captureCardSettings == null || screenAnimation == null) return;
 
+        bool show = !captureCardSettings.activeSelf;
+        screenAnimation.show(show);
     }
 
-    private void Update()
+    public bool CloseIfOpen()
     {
-        if (Input.GetKeyDown(KeyCode.Escape))
+        if (captureCardSettings == null || !captureCardSettings.activeSelf)
         {
-            if (captureCardSettings.active)
-            {
-                screenAnimation.show(false);
-            }
+            return false;
         }
+
+        if (screenAnimation != null)
+        {
+            screenAnimation.show(false);
+        }
+        else
+        {
+            captureCardSettings.SetActive(false);
+        }
+        return true;
     }
 }

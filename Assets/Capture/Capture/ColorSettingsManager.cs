@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Runtime.CompilerServices;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -15,68 +14,85 @@ public class ColorSettingsManager : MonoBehaviour
     public Slider saturationSlider;
     public Slider contrastSlider;
 
-
     public ScreenAnimation sa;
-
     public ScreenAnimation leftSettings;
     public ScreenAnimation rightSettings;
 
-    public void Awake()
-    {
-        //sa.show(true);
-    }
     public void Start()
     {
-        leftSettings.show(false);
-        rightSettings.show(false);
-        brightnessInput.text = $"{cccController.getFloatValueFromShader("_Brightness")}";
-        saturationInput.text = $"{cccController.getFloatValueFromShader("_Saturation")}";
-        contrastInput.text = $"{cccController.getFloatValueFromShader("_Contrast")}";
+        if (leftSettings != null) leftSettings.show(false);
+        if (rightSettings != null) rightSettings.show(false);
+        SyncUI();
+    }
 
-        brightnessSlider.value = cccController.getFloatValueFromShader("_Brightness");
-        saturationSlider.value = cccController.getFloatValueFromShader("_Saturation");
-        contrastSlider.value = cccController.getFloatValueFromShader("_Contrast");
+    public void SyncUI()
+    {
+        if (cccController == null) return;
+
+        float brightness = cccController.lastBrightness;
+        float saturation = cccController.lastSaturation;
+        float contrast = cccController.lastContrast;
+
+        if (brightnessSlider != null) brightnessSlider.SetValueWithoutNotify(brightness);
+        if (saturationSlider != null) saturationSlider.SetValueWithoutNotify(saturation);
+        if (contrastSlider != null) contrastSlider.SetValueWithoutNotify(contrast);
+
+        if (brightnessInput != null) brightnessInput.SetTextWithoutNotify(brightness.ToString("0.##", CultureInfo.InvariantCulture));
+        if (saturationInput != null) saturationInput.SetTextWithoutNotify(saturation.ToString("0.##", CultureInfo.InvariantCulture));
+        if (contrastInput != null) contrastInput.SetTextWithoutNotify(contrast.ToString("0.##", CultureInfo.InvariantCulture));
     }
 
     public void SetBrightness(float value)
     {
+        if (cccController == null) return;
+
         cccController.SetBrightness(value);
-        brightnessSlider.value = value;
-        brightnessInput.text = $"{cccController.getFloatValueFromShader("_Brightness")}";
+        float actual = cccController.lastBrightness;
+
+        if (brightnessSlider != null) brightnessSlider.SetValueWithoutNotify(actual);
+        if (brightnessInput != null) brightnessInput.SetTextWithoutNotify(actual.ToString("0.##", CultureInfo.InvariantCulture));
     }
 
     public void SetSaturation(float value)
     {
+        if (cccController == null) return;
+
         cccController.SetSaturation(value);
-        saturationSlider.value = value;
-        saturationInput.text = $"{cccController.getFloatValueFromShader("_Saturation")}";
+        float actual = cccController.lastSaturation;
+
+        if (saturationSlider != null) saturationSlider.SetValueWithoutNotify(actual);
+        if (saturationInput != null) saturationInput.SetTextWithoutNotify(actual.ToString("0.##", CultureInfo.InvariantCulture));
     }
 
     public void SetContrast(float value)
     {
+        if (cccController == null) return;
+
         cccController.SetContrast(value);
-        contrastSlider.value = value;
-        contrastInput.text = $"{cccController.getFloatValueFromShader("_Contrast")}";
+        float actual = cccController.lastContrast;
+
+        if (contrastSlider != null) contrastSlider.SetValueWithoutNotify(actual);
+        if (contrastInput != null) contrastInput.SetTextWithoutNotify(actual.ToString("0.##", CultureInfo.InvariantCulture));
     }
 
     public void OnBrightnessInputEndEdit(string rawInput)
     {
+        if (cccController == null || cccController.vgc == null) return;
         float validatedValue = cccController.vgc.ValidateAndClamp(rawInput, -1f, 1.0f, 0.0f);
-        brightnessInput.text = validatedValue.ToString("F1", CultureInfo.InvariantCulture);
         SetBrightness(validatedValue);
     }
 
     public void OnSaturationInputEndEdit(string rawInput)
     {
+        if (cccController == null || cccController.vgc == null) return;
         float validatedValue = cccController.vgc.ValidateAndClamp(rawInput, 0f, 2.0f, 1.0f);
-        saturationInput.text = validatedValue.ToString("F2", CultureInfo.InvariantCulture);
         SetSaturation(validatedValue);
     }
 
     public void OnContrastInputEndEdit(string rawInput)
     {
+        if (cccController == null || cccController.vgc == null) return;
         float validatedValue = cccController.vgc.ValidateAndClamp(rawInput, 0f, 2.0f, 1.0f);
-        contrastInput.text = validatedValue.ToString("F2", CultureInfo.InvariantCulture);
         SetContrast(validatedValue);
     }
 

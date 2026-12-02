@@ -1,11 +1,10 @@
+using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.Networking;
-using System.Collections;
-using System;
-using Unity.VisualScripting;
 
 [Serializable]
-public class GitHubRelease // Hilfsklasse für das JSON-Parsing
+public class GitHubRelease
 {
     public string tag_name;
 }
@@ -14,55 +13,68 @@ public class GitHubUpdateChecker : MonoBehaviour
 {
     public VideoGameCaptureController videoGameCaptureController;
 
-    string currentVersion = "0.0.15";
+    private readonly string currentVersion = "0.0.15";
     public string githubUser = "ImmerNochNoah";
     public string repoName = "VideoGameCapture";
 
     public string latestVersion;
-
     public GameObject updateBox;
 
     public IEnumerator CheckForUpdates()
     {
-        yield return new WaitForSeconds(1F);
-        if (videoGameCaptureController.saveSystem.getSetting().checkForUpdates)
+        yield return new WaitForSecondsRealtime(1f);
+
+        if (videoGameCaptureController == null ||
+            videoGameCaptureController.saveSystem == null ||
+            !videoGameCaptureController.saveSystem.getSetting().checkForUpdates)
         {
-            Debug.Log("Checking for updates!");
-            string url = $"https://api.github.com/repos/{githubUser}/{repoName}/releases/latest";
+            Debug.Log("[VGC Update] Automatic update check is disabled.");
+            yield break;
+        }
 
-            using (UnityWebRequest webRequest = UnityWebRequest.Get(url))
+        string url = $"https://api.github.com/repos/{githubUser}/{repoName}/releases/latest";
+        using (UnityWebRequest webRequest = UnityWebRequest.Get(url))
+        {
+            webRequest.timeout = 10;
+            webRequest.SetRequestHeader("User-Agent", "Unity-Update-Checker");
+
+            yield return webRequest.SendWebRequest();
+
+            if (webRequest.result == UnityWebRequest.Result.Success)
             {
-                webRequest.SetRequestHeader("User-Agent", "Unity-Update-Checker");
-
-                yield return webRequest.SendWebRequest();
-
-                if (webRequest.result == UnityWebRequest.Result.Success)
+                GitHubRelease latestRelease = JsonUtility.FromJson<GitHubRelease>(webRequest.downloadHandler.text);
+                if (latestRelease != null && !string.IsNullOrEmpty(latestRelease.tag_name))
                 {
-                    // JSON parsen
-                    GitHubRelease latestRelease = JsonUtility.FromJson<GitHubRelease>(webRequest.downloadHandler.text);
-                    latestVersion = latestRelease.tag_name.Replace("v", ""); // "v1.1" -> "1.1"
+                    latestVersion = SanitizeVersionString(latestRelease.tag_name);
 
                     if (IsNewer(latestVersion, currentVersion))
                     {
-                        Debug.Log($"Update! now: {currentVersion}, New: {latestVersion}");
+                        Debug.Log($"[VGC Update] Update available! Current: {currentVersion}, Latest: {latestVersion}");
                         showUpdateBox(true);
                     }
                     else
                     {
-                        Debug.Log("VGC is Uptodate!");
-                        Debug.Log($"now: {currentVersion}, New: {latestVersion}");
+                        Debug.Log($"[VGC Update] Up to date ({currentVersion}).");
                     }
                 }
-                else
-                {
-                    Debug.LogError("Error: " + webRequest.error);
-                }
+            }
+            else
+            {
+                Debug.LogWarning("[VGC Update] Could not check for updates: " + webRequest.error);
             }
         }
-        else
+    }
+
+    private static string SanitizeVersionString(string raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return "0.0.0";
+        string cleaned = raw.Trim().TrimStart('v', 'V');
+        int dashIndex = cleaned.IndexOf('-');
+        if (dashIndex > 0)
         {
-            Debug.Log("User has checking for updates off!");
+            cleaned = cleaned.Substring(0, dashIndex);
         }
+        return cleaned;
     }
 
     public string getCurrentVersion()
@@ -72,12 +84,19 @@ public class GitHubUpdateChecker : MonoBehaviour
 
     public void showUpdateBox(bool show)
     {
-        updateBox.SetActive(show);
+        if (updateBox != null)
+        {
+            updateBox.SetActive(show);
+        }
     }
-    bool IsNewer(string latest, string current)
+
+    private static bool IsNewer(string latest, string current)
     {
-        Version vLatest = new Version(latest);
-        Version vCurrent = new Version(current);
-        return vLatest > vCurrent;
+        if (Version.TryParse(SanitizeVersionString(latest), out Version vLatest) &&
+            Version.TryParse(SanitizeVersionString(current), out Version vCurrent))
+        {
+            return vLatest > vCurrent;
+        }
+        return false;
     }
 }

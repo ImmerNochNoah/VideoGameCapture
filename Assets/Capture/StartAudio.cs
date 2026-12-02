@@ -1,64 +1,113 @@
+using System;
 using System.Collections;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
+/*
+ * Legacy Unity Microphone fallback kept for scene serialization compatibility.
+ * Active audio capture uses AudioPureFMOD.
+ */
 public class StartAudio : MonoBehaviour
 {
     public AudioSource audioSource;
     public VideoGameCaptureController videoGameCaptureController;
     public string microfoneUsed;
-
     public TMP_Text dropdownLabel;
-
-    //Default is 0.1f seconds
     public float audioDelayFormCaptureCard = 0.1f;
+
+    private Coroutine _waitCoroutine;
 
     public void startSound(string name)
     {
-        if (name != null)
+        if (string.IsNullOrEmpty(name)) return;
+
+        stopSound();
+
+        if (name.Equals("No Audio Input"))
         {
-            if (name.Equals("No Audio Input"))
-            {
-                microfoneUsed = name;
-                audioSource.Stop();
-                return;
-            }
-
-            audioSource = GetComponent<AudioSource>();
-            int minFreq, maxFreq;
-            Microphone.GetDeviceCaps(name, out minFreq, out maxFreq);
-            maxFreq = maxFreq / 2;
-            Debug.Log("AUDIO MAX FREQ = " + maxFreq);
-
-            audioSource.clip = Microphone.Start(name, true, 10, maxFreq);
-            audioSource.loop = true;
-
             microfoneUsed = name;
+            return;
+        }
 
+        if (audioSource == null)
+        {
+            audioSource = GetComponent<AudioSource>();
+        }
+        if (audioSource == null) return;
+
+        Microphone.GetDeviceCaps(name, out int minFreq, out int maxFreq);
+        int freq = maxFreq > 0 ? Mathf.Max(minFreq, maxFreq / 2) : 44100;
+
+        audioSource.clip = Microphone.Start(name, true, 10, freq);
+        audioSource.loop = true;
+        microfoneUsed = name;
+
+        if (videoGameCaptureController != null)
+        {
             videoGameCaptureController.soundVolume = audioSource.volume;
+        }
 
-            while (!(Microphone.GetPosition(name) > 0)) { }
-            audioSource.PlayDelayed(audioDelayFormCaptureCard);
+        _waitCoroutine = StartCoroutine(PlayWhenReady(name));
 
-
-            //This is there so the dropdown label updates when software starts and a audio input was in settings.json
+        if (dropdownLabel != null)
+        {
             dropdownLabel.text = name;
+        }
+    }
+
+    private IEnumerator PlayWhenReady(string deviceName)
+    {
+        float timeout = Time.unscaledTime + 2.0f;
+        while (Microphone.GetPosition(deviceName) <= 0)
+        {
+            if (Time.unscaledTime > timeout)
+            {
+                Debug.LogWarning($"[Legacy Audio] Timeout waiting for microphone '{deviceName}'.");
+                yield break;
+            }
+            yield return null;
+        }
+
+        if (audioSource != null)
+        {
+            audioSource.PlayDelayed(audioDelayFormCaptureCard);
         }
     }
 
     public void stopSound()
     {
-        audioSource.Stop();
-    }
-    public void audioRestart()
-    {
-
-        if (microfoneUsed != null)
+        if (_waitCoroutine != null)
         {
+            StopCoroutine(_waitCoroutine);
+            _waitCoroutine = null;
+        }
 
+        if (!string.IsNullOrEmpty(microfoneUsed) && microfoneUsed != "No Audio Input" && Microphone.IsRecording(microfoneUsed))
+        {
+            Microphone.End(microfoneUsed);
+        }
+
+        if (audioSource != null)
+        {
+            audioSource.Stop();
+            if (audioSource.clip != null)
+            {
+                Destroy(audioSource.clip);
+                audioSource.clip = null;
+            }
         }
     }
 
+    public void audioRestart()
+    {
+        if (!string.IsNullOrEmpty(microfoneUsed) && microfoneUsed != "No Audio Input")
+        {
+            startSound(microfoneUsed);
+        }
+    }
 
+    private void OnDestroy()
+    {
+        stopSound();
+    }
 }

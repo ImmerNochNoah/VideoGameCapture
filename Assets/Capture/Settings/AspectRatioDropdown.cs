@@ -1,9 +1,6 @@
-using System.Collections;
 using System.Collections.Generic;
-using UnityEngine;
-using UnityEngine.UI;
 using TMPro;
-using UnityEngine.EventSystems;
+using UnityEngine;
 
 public class AspectRatioDropdown : MonoBehaviour
 {
@@ -15,45 +12,95 @@ public class AspectRatioDropdown : MonoBehaviour
     public TMP_Text aspectRatioDropdownLabel;
 
     public List<string> aspectRatioList = new List<string>();
-    // Start is called before the first frame update
+
+    private bool _initialized;
+
     void Start()
     {
-        aspectRatioList.Add("16:9");
-        aspectRatioList.Add("4:9");
-
-        aspectRatioOptions.options.Clear();
-
-        foreach (string t in aspectRatioList)
-        {
-            aspectRatioOptions.options.Add(new TMP_Dropdown.OptionData() { text = t });
-        }
+        EnsureInitialized();
+        SyncUI(selectedAspectRatio);
     }
 
-    //I know this might not be the smartest or best way of changing the aspect ratio. I can't do math, so I don't want to waste more time on this. It works, so I don't care.
+    public void EnsureInitialized()
+    {
+        if (_initialized && aspectRatioList.Count > 0)
+        {
+            return;
+        }
+
+        aspectRatioList.Clear();
+        aspectRatioList.Add("16:9");
+        aspectRatioList.Add("4:3");
+
+        if (aspectRatioOptions != null)
+        {
+            aspectRatioOptions.options.Clear();
+            foreach (string ratio in aspectRatioList)
+            {
+                aspectRatioOptions.options.Add(new TMP_Dropdown.OptionData { text = ratio });
+            }
+        }
+
+        _initialized = true;
+    }
+
     public void HandleInputData(int val)
     {
-        changeAspectRatio(aspectRatioList[val]);
+        EnsureInitialized();
+        if (val >= 0 && val < aspectRatioList.Count)
+        {
+            changeAspectRatio(aspectRatioList[val]);
+        }
     }
 
     public void changeAspectRatio(string aspectRatio)
     {
-        Debug.Log(aspectRatio);
+        EnsureInitialized();
 
-        if (aspectRatio.Equals("16:9"))
+        // Normalize legacy "4:9" typo from older Settings.json files to "4:3"
+        bool use43 = !string.IsNullOrEmpty(aspectRatio) && (aspectRatio.Equals("4:3") || aspectRatio.Equals("4:9"));
+
+        StartCapture capture = resolutionSettings != null ? resolutionSettings.StartCapture : null;
+
+        if (!use43)
         {
-            resolutionSettings.StartCapture.SetNativeAspectFromWebcam(resolutionSettings.StartCapture.webCameraTexture);
             selectedAspectRatio = "16:9";
-            aspectRatioDropdownLabel.text = selectedAspectRatio;
-            Debug.Log("Changed to 16:9");
+            if (capture != null)
+            {
+                capture.SetNativeAspectFromWebcam(capture.webCameraTexture);
+            }
         }
         else
         {
-            resolutionSettings.StartCapture.SetAspect43();
-            selectedAspectRatio = "4:9";
-            aspectRatioDropdownLabel.text = selectedAspectRatio;
-            Debug.Log("Changed to 4:9");
+            selectedAspectRatio = "4:3";
+            if (capture != null)
+            {
+                capture.SetAspect43();
+            }
+        }
+
+        SyncUI(selectedAspectRatio);
+    }
+
+    public void ReapplyCurrentAspectRatio()
+    {
+        changeAspectRatio(selectedAspectRatio);
+    }
+
+    public void SyncUI(string aspectRatio)
+    {
+        EnsureInitialized();
+        int idx = (aspectRatio == "4:3" || aspectRatio == "4:9") ? 1 : 0;
+
+        if (aspectRatioOptions != null)
+        {
+            aspectRatioOptions.SetValueWithoutNotify(idx);
+            aspectRatioOptions.RefreshShownValue();
+        }
+
+        if (aspectRatioDropdownLabel != null)
+        {
+            aspectRatioDropdownLabel.text = aspectRatioList[idx];
         }
     }
 }
-
-

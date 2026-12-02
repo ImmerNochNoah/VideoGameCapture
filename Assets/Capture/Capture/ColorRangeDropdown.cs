@@ -1,30 +1,54 @@
-using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 public class ColorRangeDropdown : MonoBehaviour
 {
     public CcColorController cc;
     public TMP_Dropdown dropdown;
-    //Dropdown: 0 = None, 1 = Expand (16-235 -> 0-255), 2 = Compress
+
+    private bool _initialized;
+
+    // Dropdown: 0 = None, 1 = Expand (16-235 -> 0-255), 2 = Compress
     void Start()
     {
-        dropdown = GetComponent<TMP_Dropdown>();
-        List<string> options = new List<string>();
-        options.Add("None");
-        options.Add("Expand");
-        options.Add("Compress");
+        EnsureInitialized();
+        SyncUI();
+    }
+
+    public void EnsureInitialized()
+    {
+        if (dropdown == null)
+        {
+            dropdown = GetComponent<TMP_Dropdown>();
+        }
+        if (dropdown == null) return;
+
+        if (_initialized && dropdown.options.Count == 3)
+        {
+            return;
+        }
+
+        List<string> options = new List<string> { "None", "Expand", "Compress" };
         dropdown.ClearOptions();
         dropdown.AddOptions(options);
+        _initialized = true;
+    }
 
-        dropdown.value = cc.lastRangeMode;
+    public void SyncUI()
+    {
+        EnsureInitialized();
+        if (dropdown == null || cc == null) return;
+
+        dropdown.SetValueWithoutNotify(Mathf.Clamp(cc.lastRangeMode, 0, 2));
         dropdown.RefreshShownValue();
     }
 
     public void HandleInputData(int val)
     {
-        cc.SetRangeMode(val);
+        if (cc != null)
+        {
+            cc.SetRangeMode(val);
+        }
     }
 }

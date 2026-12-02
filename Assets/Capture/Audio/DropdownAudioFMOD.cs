@@ -1,57 +1,47 @@
-using System.Collections;
 using System.Collections.Generic;
-using UnityEngine;
-using UnityEngine.UI;
 using TMPro;
-using UnityEngine.EventSystems;
+using UnityEngine;
 
 public class DropdownAudioFMOD : MonoBehaviour
 {
-    public TMPro.TMP_Dropdown captureCards;
+    public TMP_Dropdown captureCards;
     public VideoGameCaptureController vgc;
-    // Start is called before the first frame update
+
+    private bool _initialized;
+
     void Start()
     {
+        EnsureInitialized();
+    }
 
-        FMOD.System coreSystem = FMODUnity.RuntimeManager.CoreSystem;
-        int numRecordDrivers, numConnected;
-        coreSystem.getRecordNumDrivers(out numRecordDrivers, out numConnected);
-
-        List<string> options = new List<string>();
-        //First selected item in dropdown menu
-        options.Add("No Audio Input");
-
-        for (int i = 0; i < numRecordDrivers; i++)
+    public void EnsureInitialized()
+    {
+        if (_initialized && captureCards != null && captureCards.options.Count > 0)
         {
-            System.Guid guid;
-            string name;
-            int sampleRate;
-            FMOD.SPEAKERMODE speakerMode;
-            int channels;
-            FMOD.DRIVER_STATE state;
-            coreSystem.getRecordDriverInfo(i, out name, 256, out guid, out sampleRate, out speakerMode, out channels, out state);
-
-            options.Add(name);
+            return;
         }
-
-        captureCards.ClearOptions();
-        captureCards.AddOptions(options);
-
+        RefreshDeviceList();
+        _initialized = true;
     }
 
     public void HandleInputData(int val)
     {
-        
-        Debug.Log($"AudioSource selected: {val}");
-        if (val == 0)
+        if (vgc == null || vgc.audioPureFMOD == null) return;
+
+        Debug.Log($"[FMOD DROPDOWN AUDIO INPUT] Selected dropdown index: {val}");
+        if (val <= 0)
         {
             Debug.Log("[FMOD DROPDOWN AUDIO INPUT] Stop Audio (No Audio Input)");
             vgc.audioPureFMOD.StopCapture();
+            vgc.audioPureFMOD.lastUsedAudioSource = "No Audio Input";
+            if (vgc.audioPureFMOD.audioInputdropdownLabel != null)
+            {
+                vgc.audioPureFMOD.audioInputdropdownLabel.text = "No Audio Input";
+            }
         }
         else
         {
-            // IMPORTEN: Since “No Audio Input” is in position 0,
-            // we have to subtract 1 to get the actual FMOD index!
+            // Since "No Audio Input" is at position 0, subtract 1 for the actual FMOD driver index
             int fmodIndex = val - 1;
             Debug.Log("[FMOD DROPDOWN AUDIO INPUT] Start FMOD recording with driver index: " + fmodIndex);
             vgc.audioPureFMOD.StartCaptureEngine(fmodIndex);
@@ -60,34 +50,55 @@ public class DropdownAudioFMOD : MonoBehaviour
 
     public void RefreshDeviceList()
     {
+        if (captureCards == null || !FMODUnity.RuntimeManager.IsInitialized) return;
+
         FMOD.System coreSystem = FMODUnity.RuntimeManager.CoreSystem;
-        int numRecordDrivers, numConnected;
+        coreSystem.getRecordNumDrivers(out int numRecordDrivers, out _);
 
-        // Holt die Geräte der JETZT AKTUELLEN Audio-API
-        coreSystem.getRecordNumDrivers(out numRecordDrivers, out numConnected);
-
-        List<string> options = new List<string>();
-        options.Add("No Audio Input");
+        List<string> options = new List<string> { "No Audio Input" };
 
         for (int i = 0; i < numRecordDrivers; i++)
         {
-            System.Guid guid;
-            string name;
-            int sampleRate;
-            FMOD.SPEAKERMODE speakerMode;
-            int channels;
-            FMOD.DRIVER_STATE state;
-
-            coreSystem.getRecordDriverInfo(i, out name, 256, out guid, out sampleRate, out speakerMode, out channels, out state);
-            options.Add(name);
+            if (coreSystem.getRecordDriverInfo(i, out string name, 256, out _, out _, out _, out _, out _) == FMOD.RESULT.OK)
+            {
+                options.Add(name);
+            }
         }
 
         captureCards.ClearOptions();
         captureCards.AddOptions(options);
 
-        // Letztes Gerät laden
-        int savedDropdownIndex = vgc.audioPureFMOD.getAudioSources().IndexOf(vgc.saveSystem.getSetting().audioInput);
-        captureCards.value = savedDropdownIndex < captureCards.options.Count ? savedDropdownIndex : 0;
+        string targetAudioInput = string.Empty;
+        if (vgc != null)
+        {
+            if (vgc.audioPureFMOD != null && !string.IsNullOrEmpty(vgc.audioPureFMOD.lastUsedAudioSource))
+            {
+                targetAudioInput = vgc.audioPureFMOD.lastUsedAudioSource;
+            }
+            else if (vgc.saveSystem != null && vgc.saveSystem.getSetting() != null)
+            {
+                targetAudioInput = vgc.saveSystem.getSetting().audioInput;
+            }
+        }
+
+        SyncSelection(targetAudioInput);
+    }
+
+    public void SyncSelection(string audioInputName)
+    {
+        if (captureCards == null) return;
+
+        int dropdownIndex = 0;
+        if (!string.IsNullOrEmpty(audioInputName) && audioInputName != "No Audio Input" && vgc != null && vgc.audioPureFMOD != null)
+        {
+            int fmodIndex = vgc.audioPureFMOD.getAudioSources().IndexOf(audioInputName);
+            if (fmodIndex >= 0 && (fmodIndex + 1) < captureCards.options.Count)
+            {
+                dropdownIndex = fmodIndex + 1;
+            }
+        }
+
+        captureCards.SetValueWithoutNotify(dropdownIndex);
         captureCards.RefreshShownValue();
     }
 }

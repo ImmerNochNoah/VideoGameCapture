@@ -1,17 +1,20 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class CloseButton : MonoBehaviour
 {
     public VideoGameCaptureController videoGameCaptureController;
     public OpenCaptureCardSettingsButton openCaptureCardSettingsButton;
+
     public void clickCloseButton()
     {
-        videoGameCaptureController.openSettingsMenu();
-        if (openCaptureCardSettingsButton.captureCardSettings.active)
+        if (videoGameCaptureController != null)
         {
-            openCaptureCardSettingsButton.screenAnimation.show(false);
+            videoGameCaptureController.openSettingsMenu();
+        }
+
+        if (openCaptureCardSettingsButton != null)
+        {
+            openCaptureCardSettingsButton.CloseIfOpen();
         }
     }
 }

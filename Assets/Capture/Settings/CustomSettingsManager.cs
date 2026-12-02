@@ -6,10 +6,6 @@ public class CustomSettingsManager : MonoBehaviour
     public ScreenAnimation sa;
     public GameObject settingsObject;
     public List<GameObject> otherSettingsViews = new List<GameObject>();
-    void Start()
-    {
-        
-    }
 
     public void OnButtonClose()
     {
@@ -18,40 +14,71 @@ public class CustomSettingsManager : MonoBehaviour
 
     public void OnButtonSettingsMenu()
     {
-        settingsObject.SetActive(!settingsObject.active);
+        if (settingsObject != null)
+        {
+            settingsObject.SetActive(!settingsObject.activeSelf);
+        }
     }
 
     public void CloseMenu()
     {
-        settingsObject.SetActive(false);
+        if (settingsObject != null)
+        {
+            settingsObject.SetActive(false);
+        }
     }
 
     public void CloseWithAnimation()
     {
-        sa.show(false);
+        if (sa != null)
+        {
+            sa.show(false);
+        }
+        else
+        {
+            CloseMenu();
+        }
+    }
+
+    public bool CloseIfOpen()
+    {
+        if (settingsObject == null || !settingsObject.activeSelf)
+        {
+            return false;
+        }
+
+        CloseWithAnimation();
+        return true;
     }
 
     public void OnButtonSettingsMenuWithAnimation()
     {
-        if (otherSettingsViews.Count > 0) { 
-         foreach (GameObject settings in otherSettingsViews)
+        if (otherSettingsViews != null && otherSettingsViews.Count > 0)
+        {
+            foreach (GameObject settings in otherSettingsViews)
             {
-                if (settings.active)
+                if (settings != null && settings.activeSelf)
                 {
                     ScreenAnimation saSettings = settings.GetComponent<ScreenAnimation>();
-                    saSettings.show(false);
+                    if (saSettings != null)
+                    {
+                        saSettings.show(false);
+                    }
+                    else
+                    {
+                        settings.SetActive(false);
+                    }
                 }
             }
         }
-        sa.show(!settingsObject.active);
-    }
 
-
-    private void Update()
-    {
-        if (Input.GetKeyDown(KeyCode.Escape))
+        if (sa != null && settingsObject != null)
         {
-            CloseMenu();
+            sa.show(!settingsObject.activeSelf);
+        }
+        else
+        {
+            OnButtonSettingsMenu();
         }
     }
 }

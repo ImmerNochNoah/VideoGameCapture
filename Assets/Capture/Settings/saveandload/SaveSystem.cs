@@ -1,24 +1,22 @@
-using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
 using System;
+using System.Collections.Generic;
 using System.IO;
-using Unity.VisualScripting;
+using UnityEngine;
 
 [Serializable]
 public class vgcSettings
 {
-    public string captureCardName;
-    public float fps;
-    public string aspectRatio;
-    public int resolutionHight;
-    public int resolutionWight;
+    public string captureCardName = "No Capture Card";
+    public float fps = 60f;
+    public string aspectRatio = "16:9";
+    public int resolutionHight = 1080;
+    public int resolutionWight = 1920;
 
     public string audioInput = "";
     public string audioOutput = "";
     public float audioVolume = 1f;
     public float audioLatency = 0.08f;
-    public float audioBufferSize = 0.5f;
+    public float audioBufferSize = 1.0f;
     public bool restartAudio = true;
     public float autoRestartAudioEverySeconds = 1800f;
     public int savedAudioAPI = 0;
@@ -31,126 +29,204 @@ public class vgcSettings
     public bool settingsOpen = true;
     public bool checkForUpdates = true;
 }
+
 public class SaveSystem : MonoBehaviour
 {
-    string filePath;
-    static vgcSettings loadedSettings;
+    private string _filePath;
+    private vgcSettings _loadedSettings;
+    private bool _isLoaded;
 
+    public bool HasExistingSettingsFile { get; private set; }
 
     public VideoGameCaptureController vgcc;
 
     void Start()
     {
-        filePath = Path.Combine(vgcc.applicationPath, "Settings.json");
+        EnsureLoaded();
+    }
+
+    private string GetSettingsFilePath()
+    {
+        if (!string.IsNullOrEmpty(_filePath))
+        {
+            return _filePath;
+        }
+
+        string baseDir = (vgcc != null && !string.IsNullOrEmpty(vgcc.applicationPath))
+            ? vgcc.applicationPath
+            : Application.persistentDataPath;
+
+        _filePath = Path.Combine(baseDir, "Settings.json");
+        return _filePath;
+    }
+
+    public void EnsureLoaded()
+    {
+        if (_isLoaded && _loadedSettings != null)
+        {
+            return;
+        }
         loadSettings();
     }
 
     public void loadSettings()
     {
-        if (File.Exists(filePath))
+        string path = GetSettingsFilePath();
+        HasExistingSettingsFile = File.Exists(path);
+
+        if (HasExistingSettingsFile)
         {
-            Debug.Log("Settings found on: " + filePath);
-            string json = File.ReadAllText(filePath);
-            Debug.Log("Settings json string: " + json);
-            loadedSettings = JsonUtility.FromJson<vgcSettings>(json);
-
-            Debug.Log("Settings:");
-            Debug.Log("captureCardName: " + loadedSettings.captureCardName);
-            Debug.Log("fps: " + loadedSettings.fps);
-            Debug.Log("aspectRatio: " + loadedSettings.aspectRatio);
-            Debug.Log("resolutionWight: " + loadedSettings.resolutionWight);
-            Debug.Log("resolutionHight: " + loadedSettings.resolutionHight);
-            Debug.Log("audioInput: " + loadedSettings.audioInput);
-            Debug.Log("audioVolume: " + loadedSettings.audioVolume);
-
-            if (loadedSettings.restartAudio)
+            try
             {
-                Debug.Log("Restart Auto is on!");
-                Debug.Log($"autoRestartAudioEverySeconds: {loadedSettings.autoRestartAudioEverySeconds}");
-
+                string json = File.ReadAllText(path);
+                vgcSettings parsed = JsonUtility.FromJson<vgcSettings>(json);
+                if (parsed != null)
+                {
+                    _loadedSettings = parsed;
+                    _isLoaded = true;
+                    Debug.Log($"[VGC Settings] Loaded Settings.json from: {path}");
+                    return;
+                }
             }
-            //applying settings after small delay...
-            Invoke(nameof(applySettings), 0.15f);
-            return;
+            catch (Exception ex)
+            {
+                Debug.LogError($"[VGC Settings] Failed to parse Settings.json ({ex.Message}). Falling back to defaults.");
+            }
         }
-        Debug.Log("No Settings found. (maybe first time starting), using default settings");
-        loadedSettings = new vgcSettings();
+        else
+        {
+            Debug.Log("[VGC Settings] No Settings.json found. Using default settings.");
+        }
+
+        _loadedSettings = new vgcSettings();
+        _isLoaded = true;
     }
 
     public void applySettings()
     {
-        Debug.Log("Applying Settings");
-        vgcc.startCapture.setCaptureCard(loadedSettings.captureCardName);
-        Debug.Log("Capturecard loaded");
+        EnsureLoaded();
+        if (vgcc == null || _loadedSettings == null) return;
 
-        vgcc.startCapture.aspectRatioDropdown.changeAspectRatio(loadedSettings.aspectRatio);
-        Debug.Log("AspectRatio loaded");
+        Debug.Log("[VGC Settings] Applying saved settings atomically...");
 
-        vgcc.startCapture.setResolution(loadedSettings.resolutionWight, loadedSettings.resolutionHight);
-        Debug.Log("Resolution loaded");
+        // 1. Apply Video Capture ONCE (prevents 3x WebCamTexture recreation & VRAM leaks on startup)
+        if (vgcc.startCapture != null)
+        {
+            if (vgcc.startCapture.aspectRatioDropdown != null)
+            {
+                vgcc.startCapture.aspectRatioDropdown.selectedAspectRatio =
+                    string.IsNullOrEmpty(_loadedSettings.aspectRatio) ? "16:9" : _loadedSettings.aspectRatio;
+            }
 
-        vgcc.startCapture.setFps((int)loadedSettings.fps);
-        Debug.Log("FPS loaded");
+            vgcc.startCapture.ApplyCaptureSettings(
+                _loadedSettings.captureCardName,
+                _loadedSettings.resolutionWight,
+                _loadedSettings.resolutionHight,
+                _loadedSettings.fps);
+        }
 
+        // 2. Apply Shader Color Settings ONCE
+        if (vgcc.colorController != null)
+        {
+            vgcc.colorController.ApplyColorSettings(
+                _loadedSettings.lastRangeMode,
+                _loadedSettings.lastBrightness,
+                _loadedSettings.lastContrast,
+                _loadedSettings.lastSaturation);
+        }
 
-        vgcc.colorController.SetRangeMode(loadedSettings.lastRangeMode);
-        vgcc.colorController.SetContrast(loadedSettings.lastContrast);
-        vgcc.colorController.SetBrightness(loadedSettings.lastBrightness);
-        vgcc.colorController.SetSaturation(loadedSettings.lastSaturation);
+        // 3. Apply FMOD Audio Settings ONCE (output device first, then single capture start)
+        if (vgcc.audioPureFMOD != null)
+        {
+            List<string> outputs = vgcc.audioPureFMOD.getOutputSources();
+            int outputIndex = !string.IsNullOrEmpty(_loadedSettings.audioOutput)
+                ? outputs.IndexOf(_loadedSettings.audioOutput)
+                : -1;
 
-        //savedAudioAPI
+            List<string> inputs = vgcc.audioPureFMOD.getAudioSources();
+            int inputIndex = (!string.IsNullOrEmpty(_loadedSettings.audioInput) && _loadedSettings.audioInput != "No Audio Input")
+                ? inputs.IndexOf(_loadedSettings.audioInput)
+                : -1;
 
-        vgcc.audioPureFMOD.targetLatencySeconds = loadedSettings.audioLatency;
-        Debug.Log($"Audio Delay loaded: {vgcc.audioPureFMOD.targetLatencySeconds} seconds");
-        vgcc.audioPureFMOD.bufferSizeSeconds = loadedSettings.audioBufferSize;
-        Debug.Log($"Audio Buffer Size: {vgcc.audioPureFMOD.bufferSizeSeconds} seconds");
-
-
-        vgcc.audioPureFMOD.SetVolume(loadedSettings.audioVolume);
-        Debug.Log("AudioVolume loaded");
-
-        Debug.Log($"AudioInput: {vgcc.audioPureFMOD.getAudioSources().IndexOf(loadedSettings.audioInput)}");
-        vgcc.audioPureFMOD.StartCaptureEngine(vgcc.audioPureFMOD.getAudioSources().IndexOf(loadedSettings.audioInput));
-
-        Debug.Log($"AudioOutput loaded {vgcc.audioPureFMOD.getOutputSources().IndexOf(loadedSettings.audioOutput)}");
-        vgcc.audioPureFMOD.SetAudioOutputDevice(vgcc.audioPureFMOD.getOutputSources().IndexOf(loadedSettings.audioOutput));
-
-        Debug.Log($"Restart audio loaded: {loadedSettings.restartAudio}");
+            vgcc.audioPureFMOD.ApplyAudioConfig(
+                outputIndex,
+                inputIndex,
+                _loadedSettings.audioLatency,
+                _loadedSettings.audioBufferSize,
+                _loadedSettings.audioVolume);
+        }
     }
 
     public void saveSettingsToJson()
     {
-        //only save when user has a capture card selected
-        if (vgcc.startCapture.webCameraTexture != null)
+        EnsureLoaded();
+        if (vgcc == null || _loadedSettings == null) return;
+
+        // Save capture settings if a card is active, otherwise preserve resolution/FPS and record "No Capture Card"
+        if (vgcc.startCapture != null)
         {
+            if (vgcc.startCapture.webCameraTexture != null)
+            {
+                _loadedSettings.captureCardName = vgcc.startCapture.webCameraTexture.deviceName;
+                _loadedSettings.fps = vgcc.startCapture.targetFPSFloat > 0f
+                    ? vgcc.startCapture.targetFPSFloat
+                    : vgcc.startCapture.webCameraTexture.requestedFPS;
+                _loadedSettings.resolutionWight = vgcc.startCapture.webCameraTexture.requestedWidth;
+                _loadedSettings.resolutionHight = vgcc.startCapture.webCameraTexture.requestedHeight;
+            }
+            else
+            {
+                _loadedSettings.captureCardName = "No Capture Card";
+                if (vgcc.startCapture.targetFPSFloat > 0f)
+                {
+                    _loadedSettings.fps = vgcc.startCapture.targetFPSFloat;
+                }
+                if (vgcc.startCapture.requestedWidth > 0 && vgcc.startCapture.requestedHeight > 0)
+                {
+                    _loadedSettings.resolutionWight = vgcc.startCapture.requestedWidth;
+                    _loadedSettings.resolutionHight = vgcc.startCapture.requestedHeight;
+                }
+            }
 
-            loadedSettings.captureCardName = vgcc.startCapture.webCameraTexture.deviceName;
-            loadedSettings.fps = vgcc.startCapture.webCameraTexture.requestedFPS;
-            loadedSettings.resolutionWight = vgcc.startCapture.webCameraTexture.requestedWidth;
-            loadedSettings.resolutionHight = vgcc.startCapture.webCameraTexture.requestedHeight;
-            loadedSettings.aspectRatio = vgcc.startCapture.aspectRatioDropdown.selectedAspectRatio;
-
-            loadedSettings.lastRangeMode = vgcc.colorController.lastRangeMode;
-            loadedSettings.lastContrast = vgcc.colorController.lastContrast;
-            loadedSettings.lastBrightness = vgcc.colorController.lastBrightness;
-            loadedSettings.lastSaturation = vgcc.colorController.lastSaturation;
-
-            loadedSettings.audioLatency = vgcc.audioPureFMOD.targetLatencySeconds;
-            loadedSettings.audioBufferSize = vgcc.audioPureFMOD.bufferSizeSeconds;
-            loadedSettings.audioInput = vgcc.audioPureFMOD.lastUsedAudioSource;
-            loadedSettings.audioVolume = vgcc.audioPureFMOD.volume;          
-            loadedSettings.audioOutput = vgcc.audioPureFMOD.lastUsedAudioOutput;
-
-            loadedSettings.settingsOpen = vgcc.getSettingsMenuOpen();
-
-            string json = JsonUtility.ToJson(loadedSettings);
-            Debug.Log(json);
-            File.WriteAllText(filePath, json);
-
-            Debug.Log(filePath);
+            if (vgcc.startCapture.aspectRatioDropdown != null)
+            {
+                _loadedSettings.aspectRatio = vgcc.startCapture.aspectRatioDropdown.selectedAspectRatio;
+            }
         }
 
+        if (vgcc.colorController != null)
+        {
+            _loadedSettings.lastRangeMode = vgcc.colorController.lastRangeMode;
+            _loadedSettings.lastContrast = vgcc.colorController.lastContrast;
+            _loadedSettings.lastBrightness = vgcc.colorController.lastBrightness;
+            _loadedSettings.lastSaturation = vgcc.colorController.lastSaturation;
+        }
+
+        if (vgcc.audioPureFMOD != null)
+        {
+            _loadedSettings.audioLatency = vgcc.audioPureFMOD.targetLatencySeconds;
+            _loadedSettings.audioBufferSize = vgcc.audioPureFMOD.bufferSizeSeconds;
+            _loadedSettings.audioInput = vgcc.audioPureFMOD.lastUsedAudioSource ?? string.Empty;
+            _loadedSettings.audioVolume = vgcc.audioPureFMOD.volume;
+            _loadedSettings.audioOutput = vgcc.audioPureFMOD.lastUsedAudioOutput ?? string.Empty;
+        }
+
+        _loadedSettings.settingsOpen = vgcc.getSettingsMenuOpen();
+
+        try
+        {
+            string path = GetSettingsFilePath();
+            string json = JsonUtility.ToJson(_loadedSettings);
+            File.WriteAllText(path, json);
+            HasExistingSettingsFile = true;
+            Debug.Log($"[VGC Settings] Saved settings to {path}");
+        }
+        catch (Exception ex)
+        {
+            Debug.LogError($"[VGC Settings] Failed to write Settings.json: {ex.Message}");
+        }
     }
+
     private void OnApplicationQuit()
     {
         saveSettingsToJson();
@@ -158,15 +234,21 @@ public class SaveSystem : MonoBehaviour
 
     public vgcSettings getSetting()
     {
-        return loadedSettings;
+        EnsureLoaded();
+        return _loadedSettings;
     }
 
     public void setSetting(vgcSettings settings)
     {
-        loadedSettings = settings;
+        if (settings != null)
+        {
+            _loadedSettings = settings;
+            _isLoaded = true;
+        }
     }
+
     public bool settingsExist()
     {
-        return File.Exists(Path.Combine(vgcc.applicationPath, "Settings.json"));
+        return File.Exists(GetSettingsFilePath());
     }
 }

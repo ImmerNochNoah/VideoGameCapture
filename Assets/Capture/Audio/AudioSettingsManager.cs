@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Globalization;
 using TMPro;
 using UnityEngine;
@@ -12,49 +13,131 @@ public class AudioSettingsManager : MonoBehaviour
 
     public Slider latencySlider;
     public Slider bufferSlider;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+
+    private Coroutine _bufferRestartDebounce;
+
     void Start()
     {
-        latencySlider.value = vgcc.audioPureFMOD.targetLatencySeconds;
-        bufferSlider.value = vgcc.audioPureFMOD.bufferSizeSeconds;
+        SyncUI();
+    }
 
-        latencyInput.text = $"{vgcc.audioPureFMOD.targetLatencySeconds}";
-        bufferInput.text = $"{vgcc.audioPureFMOD.bufferSizeSeconds}";
+    public void SyncUI()
+    {
+        if (vgcc == null || vgcc.audioPureFMOD == null) return;
 
+        float latency = vgcc.audioPureFMOD.targetLatencySeconds;
+        float buffer = vgcc.audioPureFMOD.bufferSizeSeconds;
+
+        if (latencySlider != null)
+        {
+            latencySlider.SetValueWithoutNotify(latency);
+        }
+        if (bufferSlider != null)
+        {
+            bufferSlider.SetValueWithoutNotify(buffer);
+        }
+        if (latencyInput != null)
+        {
+            latencyInput.SetTextWithoutNotify(latency.ToString("0.###", CultureInfo.InvariantCulture));
+        }
+        if (bufferInput != null)
+        {
+            bufferInput.SetTextWithoutNotify(buffer.ToString("0.##", CultureInfo.InvariantCulture));
+        }
     }
 
     public void SetLatency(float latency)
     {
-        latencySlider.value = latency;
-        latencyInput.text = $"{latency}";
-        vgcc.audioPureFMOD.targetLatencySeconds = latency;
+        if (vgcc == null || vgcc.audioPureFMOD == null) return;
+
+        float clamped = Mathf.Clamp(latency, AudioPureFMOD.MinLatencySeconds, AudioPureFMOD.MaxLatencySeconds);
+        vgcc.audioPureFMOD.targetLatencySeconds = clamped;
+
+        if (latencySlider != null)
+        {
+            latencySlider.SetValueWithoutNotify(clamped);
+        }
+        if (latencyInput != null)
+        {
+            latencyInput.SetTextWithoutNotify(clamped.ToString("0.###", CultureInfo.InvariantCulture));
+        }
     }
 
     public void SetBuffer(float buffer)
     {
-        bufferSlider.value = buffer;
-        bufferInput.text = $"{buffer}";
-        vgcc.audioPureFMOD.bufferSizeSeconds = buffer;
+        if (vgcc == null || vgcc.audioPureFMOD == null) return;
+
+        float clamped = Mathf.Clamp(buffer, AudioPureFMOD.MinBufferSeconds, AudioPureFMOD.MaxBufferSeconds);
+        bool changed = !Mathf.Approximately(vgcc.audioPureFMOD.bufferSizeSeconds, clamped);
+        vgcc.audioPureFMOD.bufferSizeSeconds = clamped;
+
+        if (bufferSlider != null)
+        {
+            bufferSlider.SetValueWithoutNotify(clamped);
+        }
+        if (bufferInput != null)
+        {
+            bufferInput.SetTextWithoutNotify(clamped.ToString("0.##", CultureInfo.InvariantCulture));
+        }
+
+        // Buffer length requires reallocating FMOD's PCM ring buffer; debounce while dragging slider
+        if (changed && isActiveAndEnabled && vgcc.audioPureFMOD.IsCapturing)
+        {
+            if (_bufferRestartDebounce != null)
+            {
+                StopCoroutine(_bufferRestartDebounce);
+            }
+            _bufferRestartDebounce = StartCoroutine(DebouncedAudioRestart());
+        }
+    }
+
+    private IEnumerator DebouncedAudioRestart()
+    {
+        yield return new WaitForSecondsRealtime(0.35f);
+        _bufferRestartDebounce = null;
+        if (vgcc != null && vgcc.audioPureFMOD != null && vgcc.audioPureFMOD.IsCapturing)
+        {
+            vgcc.audioPureFMOD.RestartAudio();
+        }
     }
 
     public void OnLatencyInputEndEdit(string rawInput)
     {
-        float validatedValue = vgcc.ValidateAndClamp(rawInput, 0.1f, 0.2f, vgcc.audioPureFMOD.getDefaultLatency());
+        if (vgcc == null || vgcc.audioPureFMOD == null) return;
+
+        float validatedValue = vgcc.ValidateAndClamp(
+            rawInput,
+            AudioPureFMOD.MinLatencySeconds,
+            AudioPureFMOD.MaxLatencySeconds,
+            vgcc.audioPureFMOD.getDefaultLatency());
         SetLatency(validatedValue);
     }
 
     public void OnBufferInputEndEdit(string rawInput)
     {
-        float validatedValue = vgcc.ValidateAndClamp(rawInput, 0.5f, 5f, vgcc.audioPureFMOD.getDefaultBufferSize());
+        if (vgcc == null || vgcc.audioPureFMOD == null) return;
+
+        float validatedValue = vgcc.ValidateAndClamp(
+            rawInput,
+            AudioPureFMOD.MinBufferSeconds,
+            AudioPureFMOD.MaxBufferSeconds,
+            vgcc.audioPureFMOD.getDefaultBufferSize());
         SetBuffer(validatedValue);
     }
 
     public void SetDefaultLatency()
     {
-        SetLatency(vgcc.audioPureFMOD.getDefaultLatency());
+        if (vgcc != null && vgcc.audioPureFMOD != null)
+        {
+            SetLatency(vgcc.audioPureFMOD.getDefaultLatency());
+        }
     }
+
     public void SetDefaultBuffer()
     {
-        SetBuffer(vgcc.audioPureFMOD.getDefaultBufferSize());
+        if (vgcc != null && vgcc.audioPureFMOD != null)
+        {
+            SetBuffer(vgcc.audioPureFMOD.getDefaultBufferSize());
+        }
     }
 }

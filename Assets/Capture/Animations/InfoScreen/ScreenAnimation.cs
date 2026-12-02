@@ -1,10 +1,7 @@
 using UnityEngine;
 
 /*
- * This class is the new Animator for the CaptureCardSettings and Infp UI.
- * i will also add this class to the Normal Settings UI but right now im to lazy tbh
- * 
- * i use the LeanTween library for animation
+ * Animator for the Settings, CaptureCardSettings, and Info UI panels using LeanTween.
  */
 public class ScreenAnimation : MonoBehaviour
 {
@@ -12,6 +9,7 @@ public class ScreenAnimation : MonoBehaviour
     public GameObject endAnimationPoint;
 
     public float time = 0.15f;
+
     public void show(bool show)
     {
         if (!show)
@@ -26,25 +24,45 @@ public class ScreenAnimation : MonoBehaviour
     {
         LeanTween.cancel(gameObject);
         gameObject.SetActive(true);
-        Vector3 vector3 = transform.position;
-        vector3.y = startAnimationPoint.transform.position.y;
-        transform.position = vector3;
 
-        LeanTween.move(gameObject, endAnimationPoint.transform.position, time);
+        if (startAnimationPoint != null && endAnimationPoint != null)
+        {
+            Vector3 pos = transform.position;
+            pos.y = startAnimationPoint.transform.position.y;
+            transform.position = pos;
+
+            LeanTween.move(gameObject, endAnimationPoint.transform.position, time).setIgnoreTimeScale(true);
+        }
     }
 
     private void stopAnimation()
     {
-        if (gameObject.active)
+        if (gameObject.activeSelf)
         {
             LeanTween.cancel(gameObject);
-            LeanTween.move(gameObject, startAnimationPoint.transform.position, time).setOnComplete(hideSettingsMenu);
+            if (startAnimationPoint != null)
+            {
+                LeanTween.move(gameObject, startAnimationPoint.transform.position, time)
+                    .setIgnoreTimeScale(true)
+                    .setOnComplete(hideSettingsMenu);
+            }
+            else
+            {
+                hideSettingsMenu();
+            }
         }
     }
 
     private void hideSettingsMenu()
     {
-        gameObject.SetActive(false);
+        if (this != null && gameObject != null)
+        {
+            gameObject.SetActive(false);
+        }
+    }
+
+    private void OnDestroy()
+    {
+        LeanTween.cancel(gameObject);
     }
 }
-

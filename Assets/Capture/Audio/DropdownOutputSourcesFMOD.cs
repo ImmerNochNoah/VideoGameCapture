@@ -1,62 +1,86 @@
-using System.Collections;
 using System.Collections.Generic;
-using UnityEngine;
-using UnityEngine.UI;
 using TMPro;
-using UnityEngine.EventSystems;
+using UnityEngine;
 
 public class DropdownOutputSourcesFMOD : MonoBehaviour
 {
-    public TMPro.TMP_Dropdown outputSources;
-
+    public TMP_Dropdown outputSources;
     public VideoGameCaptureController vgc;
-    // Start is called before the first frame update
+
+    private bool _initialized;
+
     void Start()
     {
+        EnsureInitialized();
+    }
+
+    public void EnsureInitialized()
+    {
+        if (_initialized && outputSources != null && outputSources.options.Count > 0)
+        {
+            return;
+        }
         RefreshDeviceList();
+        _initialized = true;
     }
 
     public void HandleInputData(int val)
     {
-        vgc.audioPureFMOD.SetAudioOutputDevice(val);
+        if (vgc != null && vgc.audioPureFMOD != null)
+        {
+            vgc.audioPureFMOD.SetAudioOutputDevice(val);
+        }
     }
 
     public void RefreshDeviceList()
     {
-        FMOD.System coreSystem = FMODUnity.RuntimeManager.CoreSystem;
+        if (outputSources == null || !FMODUnity.RuntimeManager.IsInitialized) return;
 
-        // 2.  Check the number of output devices
-        int numDrivers;
-        coreSystem.getNumDrivers(out numDrivers);
+        FMOD.System coreSystem = FMODUnity.RuntimeManager.CoreSystem;
+        coreSystem.getNumDrivers(out int numDrivers);
 
         List<string> options = new List<string>();
-        //First selected item in dropdown menu
-        Debug.Log("[FMOD DROPDOWN OUTPUT] looking for output devices");
-        // 3. Check all output devices
         for (int i = 0; i < numDrivers; i++)
         {
-            System.Guid guid;
-            string name;
-            int sampleRate;
-            FMOD.SPEAKERMODE speakerMode;
-            int channels;
-
-            // Retrieve the information for the OUTPUT
-            coreSystem.getDriverInfo(i, out name, 256, out guid, out sampleRate, out speakerMode, out channels);
-            options.Add(name);
+            if (coreSystem.getDriverInfo(i, out string name, 256, out _, out _, out _, out _) == FMOD.RESULT.OK)
+            {
+                options.Add(name);
+            }
         }
 
-        Debug.Log($"[FMOD DROPDOWN OUTPUT] {options.Count} audio outputs found");
         outputSources.ClearOptions();
         outputSources.AddOptions(options);
 
-        int currentDriver;
-        coreSystem.getDriver(out currentDriver);
-        if (currentDriver > 1)
+        coreSystem.getDriver(out int currentDriver);
+        if (currentDriver >= 0 && currentDriver < options.Count)
         {
-            outputSources.value = currentDriver;
+            outputSources.SetValueWithoutNotify(currentDriver);
             outputSources.RefreshShownValue();
-            vgc.audioPureFMOD.lastUsedAudioOutput = vgc.audioPureFMOD.getOutputSourceById(currentDriver);
+            if (vgc != null && vgc.audioPureFMOD != null && string.IsNullOrEmpty(vgc.audioPureFMOD.lastUsedAudioOutput))
+            {
+                vgc.audioPureFMOD.lastUsedAudioOutput = vgc.audioPureFMOD.getOutputSourceById(currentDriver);
+            }
+        }
+    }
+
+    public void SyncSelection(string outputDeviceName)
+    {
+        EnsureInitialized();
+        if (outputSources == null || vgc == null || vgc.audioPureFMOD == null) return;
+
+        int index = !string.IsNullOrEmpty(outputDeviceName)
+            ? vgc.audioPureFMOD.getOutputSources().IndexOf(outputDeviceName)
+            : -1;
+
+        if (index < 0 && FMODUnity.RuntimeManager.IsInitialized)
+        {
+            FMODUnity.RuntimeManager.CoreSystem.getDriver(out index);
+        }
+
+        if (index >= 0 && index < outputSources.options.Count)
+        {
+            outputSources.SetValueWithoutNotify(index);
+            outputSources.RefreshShownValue();
         }
     }
 }
