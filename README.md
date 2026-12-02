@@ -74,6 +74,8 @@ Settings from versions before 0.1.0 (`Settings.json` next to the executable) are
 2. Download **FMOD for Unity 2.02** from [fmod.com](https://www.fmod.com/download) and import the `.unitypackage` (it isn't included in this repo because of its license). Point the FMOD settings at `FMOD_VGC/Build`, or use the banks in `Assets/StreamingAssets`.
 3. Open `Assets/Scenes/SampleScene.unity` and press Play.
 
+Releases (Windows setup + Linux `.deb`) are built by GitHub Actions when a `v*` tag is pushed; see [packaging/RELEASING.md](packaging/RELEASING.md).
+
 The app code lives in `Assets/VGC`. `AppBootstrap` takes over the scene at startup: it builds the UI Toolkit interface (`Assets/VGC/Resources/VGC/UI`) and the capture, audio and display services. The old scripts in `Assets/Capture` are disabled at runtime and kept only so the scene loads cleanly.
 
 ## Requirements 📑
