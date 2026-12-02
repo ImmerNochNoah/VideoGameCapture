@@ -12,8 +12,8 @@
     --line: rgba(255, 255, 255, 0.09);
     --text: rgb(236, 238, 245);
     --text-dim: rgb(150, 155, 172);
-    --accent: rgb(124, 92, 255);
-    --accent-hover: rgb(146, 120, 255);
+    --accent: #00318A;
+    --accent-hover: rgb(26, 80, 178);
     --ok: rgb(62, 207, 142);
     --warn: rgb(255, 184, 76);
     --err: rgb(255, 92, 108);
