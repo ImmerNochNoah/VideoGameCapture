@@ -1,5 +1,5 @@
 
-![Logo](https://img.itch.zone/aW1nLzI3MzM3MTE4LnBuZw==/original/eYw0cd.png)
+![Logo](https://img.itch.zone/aW1nLzMzNDkzNTIwLnBuZw==/original/2%2BdD4o.png)
 
 
 
@@ -21,9 +21,7 @@ Want to share your gameplay? Stream the VGC software on Discord to showcase your
 
 - Download the latest Version of VGC from [Itch.io](https://immernochnoah.itch.io/videogamecapture)
 - Open the .rar file and click on the VideoGameCapture.exe
-- Select your Capture Card
-- Select you Capture Card Microfone Source
-- Have fun
+  ![Tutorial](https://img.itch.zone/aW1nLzMzNDk0MDAxLnBuZw==/original/uoJv1c.png)
 
 ## Troubleshooting 🚧
 If you experience any audio issues with the new engine, please check your settings.json.
@@ -41,13 +39,9 @@ Important: Do not set this value higher than 0.30!
 - [LeanTween](https://assetstore.unity.com/packages/tools/animation/leantween-3595)
 - [Unity-UI-Rounded-Corners](https://github.com/kirevdokimov/Unity-UI-Rounded-Corners)
 - [FMOD](https://www.fmod.com/)
-## Screenshots V0.0.14
-*Main Menu without a Capture Card*
-![without a Capture Card](https://img.itch.zone/aW1hZ2UvMjAxNzczNi8yNzMwNzU2OC5wbmc=/original/JDrpDU.png)
-## Screenshots V0.0.8
-*Main Menu with a Nintendo Switch*
-![Nintendo Switch](https://img.itch.zone/aW1hZ2UvMjAxNzczNi8xOTI1NDQyMy5wbmc=/original/OY1T%2BT.png)
-*This is how you use the software*
-![VideoGameCapture tutorial](https://i.imgur.com/xpNwiPG.png)
+## Screenshots
+![main menu playing nintendo switch 2](https://img.itch.zone/aW1hZ2UvMjAxNzczNi8zMzQ5NDgxMy5wbmc=/original/9VtqHO.png)
+![retro crt & custom shaders](https://img.itch.zone/aW1hZ2UvMjAxNzczNi8zMzQ5NTA1NC5wbmc=/original/FJXsU7.png)
+![every setting one click away](https://img.itch.zone/aW1hZ2UvMjAxNzczNi8zMzQ5NTI4Ny5wbmc=/original/E6mULR.png)
 
 Licensed under GPLv3. If you use this code, you must keep it open and give credit.
