@@ -24,6 +24,9 @@ namespace VGC
 
         VisualElement _fill;
 
+        /// <summary>Set by Create to keep the number box beside the slider in step.</summary>
+        Action<float> _display;
+
         public VgcSlider() : this(null, 0f, 1f) { }
 
         public VgcSlider(string label, float start, float end) : base(label, start, end)
@@ -46,29 +49,31 @@ namespace VGC
             // just happened to want the 50% the constructor had already computed from the
             // default value. Recomputing on attach is what makes the opening state right
             // however the value arrived; it runs once per slider.
-            RegisterCallback<AttachToPanelEvent>(_ => UpdateFill());
-            this.RegisterValueChangedCallback(_ => UpdateFill());
-            UpdateFill();
+            RegisterCallback<AttachToPanelEvent>(_ => SyncDisplay());
+            this.RegisterValueChangedCallback(_ => SyncDisplay());
+            SyncDisplay();
         }
 
         /// <summary>
         /// Covers the refreshes that deliberately raise no event, such as the volume slider
-        /// following the dock. Those would otherwise leave the fill on the old value.
+        /// following the dock. Those would otherwise leave the fill and the number box
+        /// showing the old value.
         /// </summary>
         public override void SetValueWithoutNotify(float newValue)
         {
             base.SetValueWithoutNotify(newValue);
-            UpdateFill();
+            SyncDisplay();
         }
 
-        void UpdateFill()
+        /// <summary>Moves everything that shows the value: the fill, and the number box.</summary>
+        void SyncDisplay()
         {
-            if (_fill == null) return;
             float span = highValue - lowValue;
             // A zero span is a real case: the resolution slider collapses when a device
             // reports one mode. Showing it full is the honest reading of "at the maximum".
             float t = span <= Mathf.Epsilon ? 1f : Mathf.Clamp01((value - lowValue) / span);
-            _fill.style.width = Length.Percent(t * 100f);
+            if (_fill != null) _fill.style.width = Length.Percent(t * 100f);
+            _display?.Invoke(value);
         }
 
         /// <summary>
@@ -91,11 +96,11 @@ namespace VGC
             var reset = new IconButton("refresh-cw", "Reset to default");
             reset.AddToClassList("vgc-slider-row__reset");
 
-            slider.RegisterValueChangedCallback(e =>
-            {
-                num.SetValueWithoutNotify(Text(e.newValue, format));
-                onChange(e.newValue);
-            });
+            // The box follows every value, including the ones set without notification,
+            // such as the volume slider following the dock. Only the slider raises the
+            // caller's callback, so a setting is never written twice for one change.
+            slider._display = v => num.SetValueWithoutNotify(Text(v, format));
+            slider.RegisterValueChangedCallback(e => onChange(e.newValue));
 
             num.RegisterValueChangedCallback(e =>
             {

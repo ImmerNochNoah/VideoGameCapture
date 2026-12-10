@@ -201,8 +201,8 @@
 
 /* Track is 40 wide with a 2px border and 2px inset, so the 14px thumb
    travels 40 - 2 - 2 - 4 - 14 = 18px. */
-.vgc-toggle.unity-toggle--checked .vgc-toggle__track { background-color: var(--brand-500); }
-.vgc-toggle.unity-toggle--checked .vgc-toggle__thumb {
+.vgc-toggle.is-on .vgc-toggle__track { background-color: var(--brand-500); }
+.vgc-toggle.is-on .vgc-toggle__thumb {
     translate: 18px 0;
     background-color: var(--text-on-brand);
 }

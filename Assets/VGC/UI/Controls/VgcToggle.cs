@@ -35,6 +35,22 @@ namespace VGC
                 thumb.AddToClassList("vgc-toggle__thumb");
                 checkmark.Add(thumb);
             }
+
+            // Unity adds unity-toggle--checked only on the notifying path, so a switch
+            // moved by SetValueWithoutNotify kept its value but not its look: pressing F3
+            // lit the stats overlay and left this switch reading "off". The look is driven
+            // from our own class instead, synced everywhere the value can arrive.
+            RegisterCallback<AttachToPanelEvent>(_ => Sync());
+            this.RegisterValueChangedCallback(_ => Sync());
+            Sync();
         }
+
+        public override void SetValueWithoutNotify(bool newValue)
+        {
+            base.SetValueWithoutNotify(newValue);
+            Sync();
+        }
+
+        void Sync() => EnableInClassList("is-on", value);
     }
 }
