@@ -25,13 +25,6 @@
             </ui:VisualElement>
         </ui:VisualElement>
 
-        <!-- Top-left status -->
-        <ui:VisualElement name="status" class="status chrome" picking-mode="Ignore">
-            <ui:VisualElement name="status-dot" class="status-dot" picking-mode="Ignore" />
-            <ui:Label name="status-name" class="status-name" picking-mode="Ignore" />
-            <ui:Label name="status-format" class="status-format" picking-mode="Ignore" />
-        </ui:VisualElement>
-
         <!-- Update banner -->
         <ui:VisualElement name="banner" class="banner hidden">
             <ui:VisualElement class="banner-icon" />
@@ -39,20 +32,6 @@
             <ui:Button name="banner-view" text="Download" class="btn btn-primary btn-small" />
             <ui:Button name="banner-skip" text="Skip this version" class="btn btn-ghost btn-small" />
             <ui:Button name="banner-close" class="icon-btn icon-close btn-small-icon" />
-        </ui:VisualElement>
-
-        <!-- Stats overlay (F3) -->
-        <ui:VisualElement name="stats" class="stats hidden" picking-mode="Ignore">
-            <ui:Label name="stats-text" class="stats-text" picking-mode="Ignore" />
-        </ui:VisualElement>
-
-        <!-- Volume OSD -->
-        <ui:VisualElement name="osd" class="osd" picking-mode="Ignore">
-            <ui:VisualElement name="osd-icon" class="osd-icon icon-volume" picking-mode="Ignore" />
-            <ui:VisualElement class="osd-track" picking-mode="Ignore">
-                <ui:VisualElement name="osd-fill" class="osd-fill" picking-mode="Ignore" />
-            </ui:VisualElement>
-            <ui:Label name="osd-value" class="osd-value" picking-mode="Ignore" />
         </ui:VisualElement>
 
         <!-- Bottom control dock -->

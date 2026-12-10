@@ -150,30 +150,7 @@
 }
 .hint { margin-top: 12px; color: var(--text-dim); font-size: 13px; -unity-text-align: middle-center; }
 
-/* ---------------------------------------------------------------- status pill */
 
-.status {
-    position: absolute;
-    left: 20px;
-    top: 20px;
-    flex-direction: row;
-    align-items: center;
-    padding: 7px 14px 7px 12px;
-    border-radius: 20px;
-    background-color: var(--bg);
-}
-.status-dot {
-    width: 10px;
-    height: 10px;
-    margin-right: 9px;
-    border-radius: 5px;
-    background-color: var(--text-dim);
-}
-.status-dot.live { background-color: var(--ok); }
-.status-dot.warn { background-color: var(--warn); }
-.status-dot.err { background-color: var(--err); }
-.status-name { -unity-font-style: bold; font-size: 14px; }
-.status-format { margin-left: 10px; color: var(--text-dim); font-size: 14px; }
 
 /* ---------------------------------------------------------------- banner */
 
@@ -202,46 +179,9 @@
 
 /* ---------------------------------------------------------------- stats */
 
-.stats {
-    position: absolute;
-    left: 20px;
-    top: 68px;
-    padding: 10px 14px;
-    border-radius: var(--radius);
-    background-color: rgba(0, 0, 0, 0.7);
-}
-.stats-text { font-size: 13px; color: rgb(190, 255, 210); }
 
 /* ---------------------------------------------------------------- volume OSD */
 
-.osd {
-    position: absolute;
-    top: 20px;
-    right: 20px;
-    flex-direction: row;
-    align-items: center;
-    padding: 10px 16px;
-    border-radius: var(--radius);
-    background-color: var(--bg);
-    opacity: 0;
-    transition-property: opacity;
-    transition-duration: 0.2s;
-}
-.osd.visible { opacity: 1; }
-.osd-icon {
-    width: 20px; height: 20px;
-    -unity-background-scale-mode: scale-to-fit;
-    -unity-background-image-tint-color: var(--text);
-}
-.osd-track {
-    width: 160px; height: 6px;
-    margin: 0 12px;
-    border-radius: 3px;
-    background-color: var(--bg-hover);
-    overflow: hidden;
-}
-.osd-fill { height: 100%; width: 50%; background-color: var(--accent); border-radius: 3px; }
-.osd-value { width: 40px; -unity-text-align: middle-right; -unity-font-style: bold; }
 
 /* ---------------------------------------------------------------- dock */
 

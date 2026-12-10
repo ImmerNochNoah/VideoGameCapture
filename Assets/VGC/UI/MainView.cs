@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Text;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -24,8 +23,11 @@ namespace VGC
 
         VgcApp _app;
         UIDocument _doc;
-        VisualElement _root, _hit, _message, _messageIcon, _welcome, _status, _statusDot, _banner, _stats, _osd, _osdFill, _osdIcon, _dock, _dockMeter, _drawer, _toasts;
-        Label _messageTitle, _messageDetail, _statusName, _statusFormat, _bannerText, _statsText, _osdValue;
+        VisualElement _root, _hit, _message, _messageIcon, _welcome, _banner, _dock, _dockMeter, _drawer, _toasts;
+        StatusPill _statusPill;
+        StatsOverlay _statsOverlay;
+        VolumeOsd _volumeOsd;
+        Label _messageTitle, _messageDetail, _bannerText;
         Button _messageAction, _dockMute;
         Slider _dockVolume;
         DropdownField _welcomeVideo, _welcomeAudio;
@@ -91,6 +93,7 @@ namespace VGC
             var tokens = Resources.Load<StyleSheet>("VGC/UI/Tokens");
             var theme = Resources.Load<StyleSheet>("VGC/UI/Theme");
             var controls = Resources.Load<StyleSheet>("VGC/UI/Controls");
+            var layout = Resources.Load<StyleSheet>("VGC/UI/Layout");
             var panel = Resources.Load<PanelSettings>("VGC/UI/VGCPanelSettings");
             if (panel == null)
             {
@@ -122,6 +125,7 @@ namespace VGC
             // Controls last: its rules replace the generic Unity control styling Theme.uss
             // still applies to the HUD, which moves to these controls next.
             if (controls != null) target.styleSheets.Add(controls);
+            if (layout != null) target.styleSheets.Add(layout);
             _root.style.position = Position.Absolute;
             _root.style.left = _root.style.top = _root.style.right = _root.style.bottom = 0;
             _root.pickingMode = PickingMode.Ignore;
@@ -160,18 +164,8 @@ namespace VGC
             _welcome = _root.Q("welcome");
             _welcomeVideo = _root.Q<DropdownField>("welcome-video");
             _welcomeAudio = _root.Q<DropdownField>("welcome-audio");
-            _status = _root.Q("status");
-            _statusDot = _root.Q("status-dot");
-            _statusName = _root.Q<Label>("status-name");
-            _statusFormat = _root.Q<Label>("status-format");
             _banner = _root.Q("banner");
             _bannerText = _root.Q<Label>("banner-text");
-            _stats = _root.Q("stats");
-            _statsText = _root.Q<Label>("stats-text");
-            _osd = _root.Q("osd");
-            _osdFill = _root.Q("osd-fill");
-            _osdIcon = _root.Q("osd-icon");
-            _osdValue = _root.Q<Label>("osd-value");
             _dock = _root.Q("dock");
             _dockMute = _root.Q<Button>("dock-mute");
             _dockVolume = _root.Q<Slider>("dock-volume");
@@ -179,6 +173,17 @@ namespace VGC
             _toasts = _root.Q("toasts");
             _drawer = _root.Q("drawer");
             _pages = _root.Q<ScrollView>("pages");
+
+            // The overlays build themselves rather than being looked up by name.
+            // "chrome" opts them into the idle fade that Theme.uss drives.
+            _statusPill = new StatusPill();
+            _statusPill.AddToClassList("chrome");
+            _statsOverlay = new StatsOverlay();
+            _volumeOsd = new VolumeOsd();
+            _root.Add(_statusPill);
+            _root.Add(_statsOverlay);
+            _root.Add(_volumeOsd);
+            SetVisible(_statsOverlay, false);
         }
 
         void WireStaticControls()
@@ -254,7 +259,7 @@ namespace VGC
         public void ShowVolumeOsd()
         {
             RefreshVolume();
-            _osd.AddToClassList("visible");
+            _volumeOsd.SetVisible(true);
             _osdHideAt = Time.unscaledTime + 1.2f;
         }
 
@@ -305,7 +310,7 @@ namespace VGC
             if (_osdHideAt > 0 && now >= _osdHideAt)
             {
                 _osdHideAt = -1f;
-                _osd.RemoveFromClassList("visible");
+                _volumeOsd.SetVisible(false);
             }
 
             // Debounced audio changes: dragging a slider shouldn't resync audio 60 times a second.
@@ -340,10 +345,8 @@ namespace VGC
             var s = _app.Settings.Data;
 
             // Status pill
-            _statusName.text = string.IsNullOrEmpty(s.captureDevice) ? "No device" : s.captureDevice;
-            _statusDot.EnableInClassList("live", cap.State == CaptureState.Live);
-            _statusDot.EnableInClassList("warn", cap.State == CaptureState.NoSignal || cap.State == CaptureState.Opening || cap.State == CaptureState.DeviceMissing);
-            _statusDot.EnableInClassList("err", cap.State == CaptureState.Error);
+            _statusPill.SetDevice(string.IsNullOrEmpty(s.captureDevice) ? "No device" : s.captureDevice);
+            _statusPill.SetState(cap.State);
             RefreshStatusFormat();
 
             // Center message
@@ -405,7 +408,7 @@ namespace VGC
             }
             if (text == _lastFormatText) return;
             _lastFormatText = text;
-            _statusFormat.text = text;
+            _statusPill.SetFormat(text);
             if (_drawerOpen) RefreshVideoInfo();
         }
 
@@ -424,10 +427,7 @@ namespace VGC
             bool muted = v <= 0.001f;
             _dockMute.EnableInClassList("icon-muted", muted);
             _dockMute.EnableInClassList("icon-volume", !muted);
-            _osdIcon.EnableInClassList("icon-muted", muted);
-            _osdIcon.EnableInClassList("icon-volume", !muted);
-            _osdFill.style.width = Length.Percent(v * 100f);
-            _osdValue.text = s.muted ? "Muted" : Mathf.RoundToInt(v * 100f) + "%";
+            _volumeOsd.SetLevel(v, muted || s.muted);
         }
 
         void RefreshStats()
@@ -435,23 +435,29 @@ namespace VGC
             var d = _app.Display;
             var cap = _app.Capture;
             var au = _app.Audio;
-            var sb = new StringBuilder(256);
-            sb.Append("Render   ").Append(d.RenderFps.ToString("0")).Append(" fps  (").Append(d.FrameMs.ToString("0.0")).Append(" ms)\n");
-            sb.Append("Capture  ").Append(cap.MeasuredFps.ToString("0.0")).Append(" fps  ");
-            if (cap.Width > 0) sb.Append(cap.Width).Append('×').Append(cap.Height);
-            sb.Append('\n');
-            sb.Append("Audio    ").Append(au.State);
+
+            _statsOverlay.Set(StatsOverlay.Row.Render,
+                $"{d.RenderFps:0} fps   {d.FrameMs:0.0} ms");
+
+            _statsOverlay.Set(StatsOverlay.Row.Capture, cap.Width > 0
+                ? $"{cap.MeasuredFps:0.0} fps   {cap.Width}\u00d7{cap.Height}"
+                : $"{cap.MeasuredFps:0.0} fps");
+
+            string audio = au.State.ToString();
             if (au.State == AudioState.Running)
-                sb.Append("  ").Append(au.BufferedMs.ToString("0")).Append(" ms buffered · rate ")
-                  .Append(au.RateTrimPercent >= 0 ? "+" : "").Append(au.RateTrimPercent.ToString("0.00")).Append("% · resyncs ").Append(au.Resyncs);
-            sb.Append('\n');
-            sb.Append("Mode     ").Append(d.Mode == PresentationMode.LowLatency ? "Low latency (no V-Sync)" : "Smooth (V-Sync)");
-            _statsText.text = sb.ToString();
+            {
+                string trim = au.RateTrimPercent >= 0 ? "+" : "";
+                audio += $"   {au.BufferedMs:0} ms buffered \u00b7 rate {trim}{au.RateTrimPercent:0.00}% \u00b7 resyncs {au.Resyncs}";
+            }
+            _statsOverlay.Set(StatsOverlay.Row.Audio, audio);
+
+            _statsOverlay.Set(StatsOverlay.Row.Mode,
+                d.Mode == PresentationMode.LowLatency ? "Low latency (no V-Sync)" : "Smooth (V-Sync)");
         }
 
         void SetStatsVisible(bool visible)
         {
-            SetVisible(_stats, visible);
+            SetVisible(_statsOverlay, visible);
             _statsToggle?.SetValueWithoutNotify(visible);
             if (visible) RefreshStats();
         }

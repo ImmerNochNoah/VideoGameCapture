@@ -1,0 +1,143 @@
+/* ------------------------------------------------------------------
+   VideoGameCapture heads-up display.
+
+   Layout for the overlays drawn over the video: the status pill, the
+   F3 stats overlay and the volume readout. Every value comes from
+   Tokens.uss.
+
+   These overlays sit on moving video, so they carry an opaque-enough
+   surface and, where text is small, a shadow. They also all animate
+   only opacity and width, never layout.
+   ------------------------------------------------------------------ */
+
+/* ---------------------------------------------------------------- status pill */
+
+.vgc-status {
+    position: absolute;
+    left: var(--s5);
+    top: var(--s5);
+    flex-direction: row;
+    align-items: center;
+    padding: 7px var(--s4) 7px var(--s3);
+    border-width: 1px;
+    border-color: var(--hairline);
+    border-radius: var(--r-pill);
+    background-color: var(--surface-1);
+}
+
+.vgc-status__dot {
+    width: 9px;
+    height: 9px;
+    margin-right: var(--s2);
+    flex-shrink: 0;
+    border-radius: var(--r-pill);
+    background-color: var(--text-3);
+    transition-property: background-color;
+    transition-duration: var(--dur);
+}
+
+.vgc-status__dot.is-live { background-color: var(--ok); }
+.vgc-status__dot.is-warn { background-color: var(--warn); }
+.vgc-status__dot.is-err { background-color: var(--err); }
+
+/* The real SemiBold face, not -unity-font-style: bold, which smears an SDF glyph. */
+.vgc-status__name {
+    -unity-font-definition: url("/Assets/VGC/UI/Fonts/Inter-SemiBold-SDF.asset");
+    font-size: var(--t-body);
+    color: var(--text-1);
+}
+
+.vgc-status__format {
+    margin-left: var(--s3);
+    font-size: var(--t-body);
+    color: var(--text-2);
+}
+
+/* ---------------------------------------------------------------- stats overlay */
+
+.vgc-stats {
+    position: absolute;
+    left: var(--s5);
+    top: 68px;
+    padding: var(--s3) var(--s4);
+    border-width: 1px;
+    border-color: var(--hairline);
+    border-radius: var(--r-md);
+    background-color: var(--surface-1);
+}
+
+.vgc-stats__row {
+    flex-direction: row;
+    align-items: flex-start;
+    margin-bottom: 3px;
+}
+
+/* A real column, so the values line up without padding the labels with spaces. */
+.vgc-stats__key {
+    width: 76px;
+    flex-shrink: 0;
+    font-size: var(--t-small);
+    color: var(--text-3);
+}
+
+/* Monospaced so a changing digit does not shift the rest of the line sideways. */
+.vgc-stats__value {
+    -unity-font-definition: url("/Assets/VGC/UI/Fonts/JetBrainsMono-Regular-SDF.asset");
+    font-size: var(--t-small);
+    color: var(--text-1);
+}
+
+/* ---------------------------------------------------------------- volume readout */
+
+.vgc-osd {
+    position: absolute;
+    top: var(--s5);
+    right: var(--s5);
+    flex-direction: row;
+    align-items: center;
+    padding: var(--s3) var(--s4);
+    border-width: 1px;
+    border-color: var(--hairline);
+    border-radius: var(--r-md);
+    background-color: var(--surface-1);
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: var(--dur-slow);
+}
+
+/* Opacity, not display: the element stays laid out so the fade can run. */
+.vgc-osd.is-visible { opacity: 1; }
+
+.vgc-osd__icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    background-size: 20px 20px;
+    -unity-background-image-tint-color: var(--text-1);
+}
+
+.vgc-osd__track {
+    width: 160px;
+    height: 6px;
+    margin: 0 var(--s3);
+    flex-shrink: 0;
+    border-radius: 3px;
+    background-color: var(--surface-4);
+    overflow: hidden;
+}
+
+/* #00318A reads as near-black against this panel, so the fill uses the
+   lighter brand step; the deep brand stays for primary buttons. */
+.vgc-osd__fill {
+    height: 100%;
+    border-radius: 3px;
+    background-color: var(--brand-500);
+}
+
+.vgc-osd__value {
+    width: 46px;
+    flex-shrink: 0;
+    -unity-text-align: middle-right;
+    -unity-font-definition: url("/Assets/VGC/UI/Fonts/Inter-SemiBold-SDF.asset");
+    color: var(--text-1);
+}
