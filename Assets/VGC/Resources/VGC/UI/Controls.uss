@@ -303,3 +303,52 @@
 }
 
 .vgc-dropdown:disabled { opacity: 0.4; }
+
+
+/* ------------------------------------------------------------------ Unity widgets
+
+   The popup list a dropdown opens, and the scroll bars, are built by Unity
+   outside our own tree. They cannot be given our classes, so they are styled
+   by Unity's own class names. These sheets are attached to the panel root as
+   well as the document, which is what lets the popup pick them up at all.
+   ------------------------------------------------------------------ */
+
+.unity-base-dropdown__container-inner {
+    border-width: 1px;
+    border-color: var(--hairline-strong);
+    border-radius: var(--r-sm);
+    /* Opaque. The list opens over whatever it is choosing for, and at 96% the
+       button underneath showed through the item you were trying to read. */
+    background-color: var(--surface-3);
+}
+
+.unity-base-dropdown__item { padding: var(--s2) var(--s3); }
+.unity-base-dropdown__item:hover { background-color: var(--brand-tint-strong); }
+
+.unity-base-dropdown__label {
+    color: var(--text-1);
+    font-size: var(--t-small);
+}
+
+.unity-base-dropdown__checkmark { -unity-background-image-tint-color: var(--brand-400); }
+
+/* A thin bar that stays out of the way: the track is dropped entirely and the
+   thumb is the only thing drawn. */
+.unity-scroller--vertical {
+    width: 8px;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.unity-scroller--vertical .unity-base-slider__tracker { display: none; }
+.unity-scroller--vertical .unity-repeat-button { display: none; }
+
+.unity-scroller--vertical .unity-base-slider__dragger {
+    width: 6px;
+    margin: 0;
+    border-width: 0;
+    border-radius: 3px;
+    background-color: var(--hairline-strong);
+}
+
+.unity-scroller--vertical .unity-base-slider__dragger:hover { background-color: var(--text-3); }

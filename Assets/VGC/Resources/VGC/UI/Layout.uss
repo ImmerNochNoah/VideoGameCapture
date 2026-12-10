@@ -10,6 +10,25 @@
    only opacity and width, never layout.
    ------------------------------------------------------------------ */
 
+/* ---------------------------------------------------------------- structure */
+
+/* The panel root, and the layer that catches clicks on the video under
+   everything else. Both fill the window; nothing else here positions itself
+   relative to them. */
+.vgc-root {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+}
+
+.hit-layer {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+}
+
+/* Taken out of the layout entirely rather than made transparent: a hidden
+   overlay must not keep taking clicks meant for the video. */
+.hidden { display: none; }
+
 /* ---------------------------------------------------------------- status pill */
 
 .vgc-status {
@@ -351,4 +370,56 @@
     margin-left: var(--s3);
     flex-shrink: 0;
     white-space: nowrap;
+}
+
+
+/* ---------------------------------------------------------------- first run */
+
+.vgc-welcome {
+    position: absolute;
+    left: 0; right: 0; top: 0; bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--scrim);
+}
+
+.vgc-welcome__card {
+    width: 560px;
+    max-width: 92%;
+    padding: var(--s8);
+    border-width: 1px;
+    border-color: var(--hairline);
+    border-radius: var(--r-xl);
+    background-color: var(--surface-sheet);
+}
+
+.vgc-welcome__logo {
+    width: 72px;
+    height: 72px;
+    align-self: center;
+    margin-bottom: var(--s4);
+    background-image: url("/Assets/VGC/UI/Brand/VgcLogo.png");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.vgc-welcome__title {
+    color: var(--text-1);
+    font-size: var(--t-display);
+    -unity-font-definition: url("/Assets/VGC/UI/Fonts/Inter-SemiBold-SDF.asset");
+    -unity-text-align: middle-center;
+}
+
+.vgc-welcome__subtitle {
+    margin: var(--s2) 0 var(--s6) 0;
+    color: var(--text-2);
+    font-size: var(--t-body);
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
+.vgc-welcome__hint {
+    margin-top: var(--s4);
+    color: var(--text-3);
+    font-size: var(--t-small);
+    -unity-text-align: middle-center;
 }

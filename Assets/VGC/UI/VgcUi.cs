@@ -22,7 +22,8 @@ namespace VGC
 
         VgcApp _app;
         UIDocument _doc;
-        VisualElement _root, _hit, _welcome;
+        VisualElement _root, _hit;
+        WelcomeDialog _welcome;
         SettingsPanel _settings;
         MessageOverlay _message;
         UpdateBanner _banner;
@@ -31,7 +32,6 @@ namespace VGC
         StatusPill _statusPill;
         StatsOverlay _statsOverlay;
         VolumeOsd _volumeOsd;
-        DropdownField _welcomeVideo, _welcomeAudio;
 
         // The settings pages, in the order they appear in the list.
         readonly SettingsPage[] _pages = new SettingsPage[6];
@@ -63,13 +63,13 @@ namespace VGC
             app.Audio.DevicesChanged += OnAudioDevicesChanged;
             app.Audio.VolumeChanged += RefreshVolume;
             app.Display.IdleChanged += RefreshIdle;
-            app.Display.KeepAwake = () => _settings.IsOpen || _dock.PointerOver || !_welcome.ClassListContains("hidden");
+            app.Display.KeepAwake = () => _settings.IsOpen || _dock.PointerOver || _welcome.IsOpen;
             app.Updates.UpdateAvailable += ShowUpdateBanner;
             app.Updates.ManualCheckFinished += msg => ((AboutPage)_pages[5]).SetUpdateMessage(msg);
             app.ToastRaised += ShowToast;
 
             var s = app.Settings.Data;
-            SetVisible(_welcome, !s.onboardingDone && string.IsNullOrEmpty(s.captureDevice));
+            _welcome.SetOpen(!s.onboardingDone && string.IsNullOrEmpty(s.captureDevice));
 
             OnVideoDevicesChanged();
             OnAudioDevicesChanged();
@@ -83,7 +83,6 @@ namespace VGC
         {
             var tree = Resources.Load<VisualTreeAsset>("VGC/UI/Main");
             var tokens = Resources.Load<StyleSheet>("VGC/UI/Tokens");
-            var theme = Resources.Load<StyleSheet>("VGC/UI/Theme");
             var controls = Resources.Load<StyleSheet>("VGC/UI/Controls");
             var layout = Resources.Load<StyleSheet>("VGC/UI/Layout");
             var settings = Resources.Load<StyleSheet>("VGC/UI/Settings");
@@ -110,13 +109,11 @@ namespace VGC
 
             _root = _doc.rootVisualElement;
             // Attach the sheets to the panel root so dropdown popups (which live outside our
-            // tree) are themed too. Tokens must come first: Theme.uss reads its variables.
+            // tree) are themed too. Tokens must come first: every other sheet reads its
+            // variables, and a var() that is not defined yet resolves to nothing.
             var panelRoot = _root.panel?.visualTree;
             var target = panelRoot ?? _root;
             if (tokens != null) target.styleSheets.Add(tokens);
-            if (theme != null) target.styleSheets.Add(theme);
-            // Controls last: its rules replace the generic Unity control styling Theme.uss
-            // still applies to the HUD, which moves to these controls next.
             if (controls != null) target.styleSheets.Add(controls);
             if (layout != null) target.styleSheets.Add(layout);
             if (settings != null) target.styleSheets.Add(settings);
@@ -151,10 +148,6 @@ namespace VGC
             _root = r ?? _root;
             _hit = _root.Q("hit");
 
-            _welcome = _root.Q("welcome");
-            _welcomeVideo = _root.Q<DropdownField>("welcome-video");
-            _welcomeAudio = _root.Q<DropdownField>("welcome-audio");
-
             // The overlays build themselves rather than being looked up by name.
             // "chrome" opts them into the idle fade that Layout.uss drives.
             //
@@ -185,6 +178,11 @@ namespace VGC
             _settings.CloseRequested += () => SetSettingsOpen(false);
             _root.Add(_settings);
 
+            // Over the settings window: on a first run this is the only thing to do, and
+            // the dialog has to cover anything a stray Esc may have opened behind it.
+            _welcome = new WelcomeDialog();
+            _root.Add(_welcome);
+
             _toasts = new ToastHost();
             _root.Add(_toasts);
         }
@@ -211,15 +209,18 @@ namespace VGC
             _dock.SettingsClicked += ToggleSettings;
 
             // Welcome
-            _root.Q<Button>("welcome-start").clicked += () =>
+            _welcome.Started += (v, a) =>
             {
-                int v = _welcomeVideo.index;
-                if (v > 0) _app.Capture.SelectDevice(_app.Capture.DeviceNames[v - 1]);
-                int a = _welcomeAudio.index;
-                if (a > 0 && a - 1 < _app.Audio.Inputs.Count) _app.Audio.SelectInput(_app.Audio.Inputs[a - 1]);
+                if (v > 0 && v - 1 < _app.Capture.DeviceNames.Length)
+                    _app.Capture.SelectDevice(_app.Capture.DeviceNames[v - 1]);
+                if (a > 0 && a - 1 < _app.Audio.Inputs.Count)
+                    _app.Audio.SelectInput(_app.Audio.Inputs[a - 1]);
+                // Marked done whatever was picked: a user who presses Start without
+                // choosing has still been asked, and gets the state screen rather than
+                // this dialog again on every launch.
                 _app.Settings.Data.onboardingDone = true;
                 _app.Settings.MarkDirty();
-                SetVisible(_welcome, false);
+                _welcome.SetOpen(false);
                 OnCaptureChanged();
             };
 
@@ -332,17 +333,18 @@ namespace VGC
             _statusPill.SetState(cap.State);
             RefreshStatusFormat();
 
-            // Center message
-            bool welcomeShown = !_welcome.ClassListContains("hidden");
-            switch (cap.State)
+            // Centre message. The welcome dialog covers the same ground on a first run,
+            // so the two are never up together: one says "pick a device" over a scrim,
+            // the other says it over the video that is not there yet.
+            if (_welcome.IsOpen) _message.Hide();
+            else switch (cap.State)
             {
                 case CaptureState.Live:
                     _message.Hide();
                     break;
                 case CaptureState.Idle:
-                    _message.Show(welcomeShown ? null : "gamepad-2", "No capture device selected",
+                    _message.Show("gamepad-2", "No capture device selected",
                         "Choose your capture card to start.", "Choose device", () => OpenSettings(0));
-                    if (welcomeShown) _message.Hide();
                     break;
                 case CaptureState.Opening:
                     _message.Show("gamepad-2", "Connecting…", s.captureDevice, null, null);
@@ -482,8 +484,7 @@ namespace VGC
 
             var welcome = new List<string> { "Choose…" };
             welcome.AddRange(_app.Capture.DeviceNames);
-            _welcomeVideo.choices = welcome;
-            _welcomeVideo.SetValueWithoutNotify(welcome[welcome.Count > 1 ? 1 : 0]);
+            _welcome.SetVideoChoices(welcome, welcome.Count > 1 ? 1 : 0);
         }
 
         void OnAudioDevicesChanged()
@@ -493,8 +494,6 @@ namespace VGC
             var au = _app.Audio;
             var welcome = new List<string> { "None" };
             foreach (var d in au.Inputs) welcome.Add(d.Name);
-            _welcomeAudio.choices = welcome;
-
             // Pre-select the input whose name best matches the chosen capture card, so the
             // common case is one click rather than a hunt through the system device names.
             int guess = 0;
@@ -507,7 +506,7 @@ namespace VGC
                     break;
                 }
             }
-            _welcomeAudio.SetValueWithoutNotify(welcome[guess]);
+            _welcome.SetAudioChoices(welcome, guess);
         }
 
         // ================================================================ helper

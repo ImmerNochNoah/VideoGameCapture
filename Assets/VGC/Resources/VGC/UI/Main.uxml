@@ -1,20 +1,9 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <!-- Everything above the video is built in code and added to this root, so the
+         stacking order is one list in VgcUi rather than two places to keep in step. -->
     <ui:VisualElement name="root" class="vgc-root" picking-mode="Ignore">
 
         <!-- Clicks on the video itself: double-click toggles fullscreen. -->
         <ui:VisualElement name="hit" class="hit-layer" />
-
-        <!-- First run -->
-        <ui:VisualElement name="welcome" class="welcome hidden">
-            <ui:VisualElement class="card welcome-card">
-                <ui:VisualElement class="welcome-logo" />
-                <ui:Label text="Welcome to VideoGameCapture" class="welcome-title" />
-                <ui:Label text="Pick your capture card and its audio input to start playing with near-zero delay." class="welcome-subtitle" />
-                <ui:DropdownField name="welcome-video" label="Capture device" class="field" />
-                <ui:DropdownField name="welcome-audio" label="Audio input" class="field" />
-                <ui:Button name="welcome-start" text="Start" class="btn btn-primary btn-wide" />
-                <ui:Label text="You can change everything later in Settings (Esc)." class="hint" />
-            </ui:VisualElement>
-        </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>
