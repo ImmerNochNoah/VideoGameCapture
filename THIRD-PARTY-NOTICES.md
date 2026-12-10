@@ -7,7 +7,10 @@ row when the component goes.
 | Component | Use | Licence |
 | --- | --- | --- |
 | [Unity](https://unity.com/) | Engine and player runtime | [Unity Companion License / Unity Terms of Service](https://unity.com/legal) |
-| [FMOD Studio and FMOD for Unity](https://www.fmod.com/) | Audio capture and passthrough. Vendored in `Assets/Plugins/FMOD`; see `Assets/Plugins/FMOD/LICENSE.TXT` | Proprietary, free for qualifying indie use under the [FMOD EULA](https://www.fmod.com/licensing) |
+| [FMOD Studio and FMOD for Unity](https://www.fmod.com/) | Audio capture and passthrough. Vendored in `Assets/Plugins/FMOD`; see `Assets/Plugins/FMOD/LICENSE.txt` | Proprietary, free for qualifying indie use under the [FMOD EULA](https://www.fmod.com/licensing) |
+| [Inter](https://rsms.me/inter/) 4.1 | Interface typeface. `Assets/VGC/UI/Fonts`; see `Inter-OFL.txt` | [SIL Open Font License 1.1](https://openfontlicense.org/) |
+| [JetBrains Mono](https://www.jetbrains.com/lp/mono/) 2.304 | Monospaced face for the F3 stats overlay. `Assets/VGC/UI/Fonts`; see `JetBrainsMono-OFL.txt` | [SIL Open Font License 1.1](https://openfontlicense.org/) |
+| [Lucide](https://lucide.dev/) 1.89.0 | Interface icons, rendered to 48px PNGs in `Assets/VGC/UI/Icons`; see `Lucide-LICENSE.txt` | ISC. Icons derived from [Feather](https://feathericons.com/) are MIT |
 
 FMOD is not open source. It is redistributed here under the FMOD licence, which GPLv3 permits as a
 [system library style exception only when you hold a compatible FMOD licence](https://www.fmod.com/licensing);

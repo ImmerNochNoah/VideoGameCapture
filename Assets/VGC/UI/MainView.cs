@@ -89,16 +89,20 @@ namespace VGC
         void BuildDocument()
         {
             var tree = Resources.Load<VisualTreeAsset>("VGC/UI/Main");
+            var tokens = Resources.Load<StyleSheet>("VGC/UI/Tokens");
             var theme = Resources.Load<StyleSheet>("VGC/UI/Theme");
             var panel = Resources.Load<PanelSettings>("VGC/UI/VGCPanelSettings");
             if (panel == null)
             {
                 panel = ScriptableObject.CreateInstance<PanelSettings>();
-                panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
-                panel.referenceResolution = new Vector2Int(1920, 1080);
-                panel.match = 0.5f;
                 panel.sortingOrder = 10;
             }
+
+            // Desktop apps keep one pixel one pixel. ScaleWithScreenSize against a 1920x1080
+            // reference rendered the whole interface at ~0.67x in a 1280x720 window and ~2x on
+            // a 4K display, which is why nothing lined up with the video.
+            panel.scaleMode = PanelScaleMode.ConstantPixelSize;
+            panel.scale = UiScale();
 
             var go = new GameObject("VGC UI");
             go.SetActive(false);
@@ -109,16 +113,35 @@ namespace VGC
             go.SetActive(true);
 
             _root = _doc.rootVisualElement;
-            // Attach the theme to the panel root so dropdown popups (which live outside our tree) are themed too.
+            // Attach the sheets to the panel root so dropdown popups (which live outside our
+            // tree) are themed too. Tokens must come first: Theme.uss reads its variables.
             var panelRoot = _root.panel?.visualTree;
-            if (theme != null)
-            {
-                if (panelRoot != null) panelRoot.styleSheets.Add(theme);
-                else _root.styleSheets.Add(theme);
-            }
+            var target = panelRoot ?? _root;
+            if (tokens != null) target.styleSheets.Add(tokens);
+            if (theme != null) target.styleSheets.Add(theme);
             _root.style.position = Position.Absolute;
             _root.style.left = _root.style.top = _root.style.right = _root.style.bottom = 0;
             _root.pickingMode = PickingMode.Ignore;
+        }
+
+        /// <summary>
+        /// Scale for the constant-pixel-size panel: the display's DPI step times the user's own
+        /// multiplier. DPI is snapped to quarter steps so the interface lands on whole pixels at
+        /// the common Windows scalings (100%, 125%, 150%, 200%) instead of between them.
+        /// Screen.dpi reports 0 on displays that do not say, which falls back to 1.
+        /// </summary>
+        float UiScale()
+        {
+            float dpi = Screen.dpi;
+            float dpiStep = dpi > 1f ? Mathf.Clamp(Mathf.Round(dpi / 96f * 4f) / 4f, 1f, 3f) : 1f;
+            float user = _app != null ? Mathf.Clamp(_app.Settings.Data.uiScale, 0.75f, 2f) : 1f;
+            return dpiStep * user;
+        }
+
+        /// <summary>Reapplies the interface scale after the user changes it in Display settings.</summary>
+        public void ApplyUiScale()
+        {
+            if (_doc != null && _doc.panelSettings != null) _doc.panelSettings.scale = UiScale();
         }
 
         void QueryElements()

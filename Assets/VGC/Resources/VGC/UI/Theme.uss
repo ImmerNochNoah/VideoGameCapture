@@ -1,28 +1,14 @@
 /* ------------------------------------------------------------------
-   VideoGameCapture theme. Dark glass over the video, one accent color.
-   Tokens live on :root so they reach dropdown popups too (they are
-   attached to the panel root, outside the UXML tree).
+   VideoGameCapture interface styles for the current HUD and drawer.
+
+   Colours, spacing, radii, type and timings come from Tokens.uss,
+   which is loaded before this sheet and attached to the panel root
+   as well, so dropdown popups pick the tokens up.
+
+   This sheet is replaced piece by piece as the control library and
+   the settings panel land. Do not add new colours here.
    ------------------------------------------------------------------ */
 
-:root {
-    --bg: rgba(16, 17, 22, 0.94);
-    --bg-raised: rgba(30, 32, 40, 0.96);
-    --bg-hover: rgba(48, 51, 63, 1);
-    --bg-input: rgba(10, 11, 15, 0.9);
-    --line: rgba(255, 255, 255, 0.09);
-    --text: rgb(236, 238, 245);
-    --text-dim: rgb(150, 155, 172);
-    --accent: #00318A;
-    --accent-hover: rgb(26, 80, 178);
-    --ok: rgb(62, 207, 142);
-    --warn: rgb(255, 184, 76);
-    --err: rgb(255, 92, 108);
-    --radius: 10px;
-    --radius-small: 7px;
-
-    color: var(--text);
-    font-size: 15px;
-}
 
 .vgc-root {
     position: absolute;
@@ -52,16 +38,16 @@
 
 /* ---------------------------------------------------------------- icons */
 
-.icon-volume { background-image: url("/Assets/Capture/Images/speaker-cone.png"); }
-.icon-muted { background-image: url("/Assets/Capture/Images/mute-speaker.png"); }
-.icon-screenshot { background-image: url("/Assets/Capture/Images/screenshot_icon.png"); }
-.icon-resync { background-image: url("/Assets/Capture/Images/sync.png"); }
-.icon-fullscreen { background-image: url("/Assets/Capture/Images/expand.png"); }
-.icon-settings { background-image: url("/Assets/Capture/Images/settings.png"); }
-.icon-close { background-image: url("/Assets/Capture/Images/cancel.png"); }
-.icon-warning { background-image: url("/Assets/Capture/Images/warning (1).png"); }
-.icon-gamepad { background-image: url("/Assets/Capture/Images/gamepad (2).png"); }
-.icon-update { background-image: url("/Assets/Capture/Images/update.png"); }
+.icon-volume { background-image: url("/Assets/VGC/UI/Icons/volume-2.png"); }
+.icon-muted { background-image: url("/Assets/VGC/UI/Icons/volume-x.png"); }
+.icon-screenshot { background-image: url("/Assets/VGC/UI/Icons/camera.png"); }
+.icon-resync { background-image: url("/Assets/VGC/UI/Icons/refresh-cw.png"); }
+.icon-fullscreen { background-image: url("/Assets/VGC/UI/Icons/maximize.png"); }
+.icon-settings { background-image: url("/Assets/VGC/UI/Icons/settings.png"); }
+.icon-close { background-image: url("/Assets/VGC/UI/Icons/x.png"); }
+.icon-warning { background-image: url("/Assets/VGC/UI/Icons/triangle-exclamation-point.png"); }
+.icon-gamepad { background-image: url("/Assets/VGC/UI/Icons/gamepad-2.png"); }
+.icon-update { background-image: url("/Assets/VGC/UI/Icons/download.png"); }
 
 /* ---------------------------------------------------------------- buttons */
 
@@ -152,7 +138,7 @@
     height: 72px;
     align-self: center;
     margin-bottom: 14px;
-    background-image: url("/Assets/Capture/Images/newVGC.png");
+    background-image: url("/Assets/VGC/UI/Brand/VgcLogo.png");
     -unity-background-scale-mode: scale-to-fit;
 }
 .welcome-title { font-size: 26px; -unity-font-style: bold; -unity-text-align: middle-center; }
@@ -207,7 +193,7 @@
 .banner-icon {
     width: 18px; height: 18px;
     margin-right: 10px;
-    background-image: url("/Assets/Capture/Images/update.png");
+    background-image: url("/Assets/VGC/UI/Icons/download.png");
     -unity-background-scale-mode: scale-to-fit;
     -unity-background-image-tint-color: var(--accent-hover);
 }

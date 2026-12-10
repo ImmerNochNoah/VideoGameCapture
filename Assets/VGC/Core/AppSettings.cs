@@ -55,6 +55,13 @@ namespace VGC
 
         // App
         public bool checkForUpdates = true;
+
+        /// <summary>
+        /// Interface size multiplier applied on top of the display's own DPI scaling.
+        /// A new field with a default needs no SettingsStore migration: an older
+        /// settings.json simply deserialises it to 1.
+        /// </summary>
+        public float uiScale = 1f;
         public string skippedVersion = "";
         public string screenshotFolder = "";
         public bool onboardingDone = false;

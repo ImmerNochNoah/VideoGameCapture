@@ -9,7 +9,7 @@
 # Options:
 #   -v, --version VER     Package version (default: read from <build>/*_Data/app.info)
 #   -r, --revision N      Debian revision (default: 1)
-#   -i, --icon PNG        Square PNG used for the app icon (default: Assets/Capture/Images/newVGC.png)
+#   -i, --icon PNG        Square PNG used for the app icon (default: Assets/VGC/UI/Brand/VgcLogo.png)
 #   -o, --output DIR      Where to write the .deb (default: packaging/linux/dist)
 #       --keep-window-icon  Don't replace the in-game window icon with the app icon
 #
@@ -24,7 +24,7 @@ PKG=videogamecapture
 APP_DIR=/opt/videogamecapture
 VERSION=""
 REVISION=1
-ICON="$REPO/Assets/Capture/Images/newVGC.png"
+ICON="$REPO/Assets/VGC/UI/Brand/VgcLogo.png"
 OUT="$HERE/dist"
 REPLACE_WINDOW_ICON=1
 MAINTAINER="${DEB_MAINTAINER:-VideoGameCapture packagers <noreply@localhost>}"

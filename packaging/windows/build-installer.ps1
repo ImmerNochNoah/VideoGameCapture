@@ -67,7 +67,7 @@ if (-not $Iscc) {
 }
 
 # --- Icon (PNG -> multi-size ICO) ----------------------------------------------------
-if (-not $IconPng) { $IconPng = Join-Path $repo 'Assets\Capture\Images\newVGC.png' }
+if (-not $IconPng) { $IconPng = Join-Path $repo 'Assets\VGC\UI\Brand\VgcLogo.png' }
 $objDir = Join-Path $here 'obj'
 New-Item -ItemType Directory -Force -Path $objDir | Out-Null
 $iconFile = ''

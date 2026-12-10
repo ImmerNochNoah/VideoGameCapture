@@ -85,7 +85,9 @@ All of the app lives in `Assets/VGC`. The scene is empty: `AppBootstrap` creates
 
 ## Libraries and Resources Used 📚
 
-- [FMOD](https://www.fmod.com/)
+- [FMOD](https://www.fmod.com/) for audio capture and passthrough
+- [Inter](https://rsms.me/inter/) and [JetBrains Mono](https://www.jetbrains.com/lp/mono/) for the interface and the stats overlay
+- [Lucide](https://lucide.dev/) for the icons
 
 Every component and its licence is listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 ## Screenshots V0.0.14

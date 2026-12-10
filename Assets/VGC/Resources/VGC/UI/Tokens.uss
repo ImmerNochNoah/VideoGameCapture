@@ -1,0 +1,159 @@
+/* ------------------------------------------------------------------
+   VideoGameCapture design tokens.
+
+   The only place colours, spacing, radii, type sizes and timings are
+   defined. Nothing else in the project should contain a raw colour.
+
+   Tokens live on :root so they reach dropdown popups too: those are
+   attached to the panel root, outside the UXML tree.
+
+   USS is not CSS. Three limits shape this file:
+     - var() cannot be used as an argument to another function, so
+       rgba(var(--x), 0.5) is invalid and every colour is a complete
+       literal, including the translucent ones.
+     - there is no box-shadow, so elevation comes from the layered
+       surfaces below plus a 1px hairline, and from Brand/PanelShadow.png
+       nine-sliced behind panels that need to lift off the video.
+     - there is no calc(), min() or max(), so the spacing scale is
+       written out rather than derived.
+   ------------------------------------------------------------------ */
+
+:root {
+    /* --- Type ----------------------------------------------------------
+       Until these existed no stylesheet set -unity-font-definition and
+       both PanelSettings had textSettings: {fileID: 0}, so every label
+       rendered in Unity's built-in LiberationSans fallback.
+       The SDF assets are built with padding by VGC/Build Font Assets,
+       which is what lets text-shadow work over bright video. */
+    -unity-font-definition: url("/Assets/VGC/UI/Fonts/Inter-Regular-SDF.asset");
+
+    --font-body: url("/Assets/VGC/UI/Fonts/Inter-Regular-SDF.asset");
+    --font-medium: url("/Assets/VGC/UI/Fonts/Inter-Medium-SDF.asset");
+    --font-strong: url("/Assets/VGC/UI/Fonts/Inter-SemiBold-SDF.asset");
+    --font-mono: url("/Assets/VGC/UI/Fonts/JetBrainsMono-Regular-SDF.asset");
+
+    /* Type scale. 14px is the body size for a desktop app at
+       constant pixel size; the old sheet used 15px with no scale. */
+    --t-micro: 11px;
+    --t-small: 12px;
+    --t-body: 14px;
+    --t-large: 16px;
+    --t-title: 20px;
+    --t-display: 26px;
+
+    /* --- Surfaces ------------------------------------------------------
+       1 and 2 are translucent so the video shows faintly through the
+       chrome. 3 and 4 are opaque: controls sitting on them must not
+       pick up moving video behind the text. */
+    --surface-1: rgba(18, 20, 26, 0.94);
+    --surface-2: rgba(27, 30, 38, 0.96);
+    --surface-3: rgb(43, 47, 58);
+    --surface-4: rgb(54, 59, 72);
+    --surface-input: rgba(9, 10, 14, 0.88);
+    --surface-sheet: rgb(18, 20, 26);     /* opaque: the full-window settings sheet */
+    --scrim: rgba(6, 7, 10, 0.55);
+
+    /* A hairline plus a top highlight reads as a raised edge without
+       box-shadow. Both are deliberately very low alpha. */
+    --hairline: rgba(255, 255, 255, 0.08);
+    --hairline-strong: rgba(255, 255, 255, 0.14);
+    --highlight: rgba(255, 255, 255, 0.055);
+
+    /* --- Text ----------------------------------------------------------
+       1 for content, 2 for labels and secondary values, 3 for hints
+       and disabled. */
+    --text-1: rgb(237, 239, 246);
+    --text-2: rgb(158, 164, 181);
+    --text-3: rgb(110, 116, 133);
+    --text-on-brand: rgb(255, 255, 255);
+
+    /* --- Brand ---------------------------------------------------------
+       #00318A is the product's colour and stays the primary fill, where
+       it carries white text at full contrast. It is too dark to read as
+       "on" against these panels, so interactive state uses the lighter
+       steps: 500 for slider fills, toggles and selected nav, 400 for
+       focus rings and links. */
+    --brand-700: rgb(0, 49, 138);
+    --brand-600: rgb(10, 66, 170);
+    --brand-500: rgb(26, 86, 199);
+    --brand-400: rgb(59, 122, 224);
+    --brand-tint: rgba(59, 122, 224, 0.14);
+    --brand-tint-strong: rgba(59, 122, 224, 0.26);
+
+    /* --- Status --------------------------------------------------------- */
+    --ok: rgb(53, 211, 153);
+    --warn: rgb(251, 191, 76);
+    --err: rgb(251, 107, 120);
+    --ok-tint: rgba(53, 211, 153, 0.14);
+    --warn-tint: rgba(251, 191, 76, 0.14);
+    --err-tint: rgba(251, 107, 120, 0.14);
+
+    /* --- Spacing, 4px grid ---------------------------------------------
+       Replaces one-off padding like 9px 18px and 7px 14px 7px 12px. */
+    --s1: 4px;
+    --s2: 8px;
+    --s3: 12px;
+    --s4: 16px;
+    --s5: 20px;
+    --s6: 24px;
+    --s7: 32px;
+    --s8: 40px;
+
+    /* --- Radii ---------------------------------------------------------- */
+    --r-sm: 6px;
+    --r-md: 10px;
+    --r-lg: 14px;
+    --r-xl: 18px;
+    --r-pill: 999px;
+
+    /* --- Motion ---------------------------------------------------------
+       Only opacity, translate, scale and colours are animated; USS can
+       transition those cheaply and they stay off the layout path. */
+    --dur-fast: 90ms;
+    --dur: 150ms;
+    --dur-slow: 220ms;
+
+    /* --- Focus ----------------------------------------------------------
+       The old sheet had no focus ring at all, so keyboard users had no
+       idea where they were. */
+    --focus: rgb(59, 122, 224);
+    --focus-width: 2px;
+
+    /* --- Icons ----------------------------------------------------------
+       Authored at 48x48 and drawn at 24px: 1:1 on a 200% display, clean
+       downsample on a 100% one. White, tinted per state with
+       -unity-background-image-tint-color. */
+    --icon: 24px;
+    --icon-small: 16px;
+
+    color: var(--text-1);
+    font-size: var(--t-body);
+
+    /* --- Legacy aliases -------------------------------------------------
+       Theme.uss still styles the current interface and is rewritten with
+       the control library. These keep it working and are written as
+       literals, not var() indirection, so one sheet can be deleted
+       without touching the other. They go when Theme.uss does. */
+    --bg: rgba(18, 20, 26, 0.94);
+    --bg-raised: rgba(27, 30, 38, 0.96);
+    --bg-hover: rgb(54, 59, 72);
+    --bg-input: rgba(9, 10, 14, 0.88);
+    --line: rgba(255, 255, 255, 0.08);
+    --text: rgb(237, 239, 246);
+    --text-dim: rgb(158, 164, 181);
+    --accent: rgb(0, 49, 138);
+    --accent-hover: rgb(26, 86, 199);
+    --radius: 10px;
+    --radius-small: 7px;
+}
+
+/* Real weights rather than faux bold. -unity-font-style: bold on an SDF
+   font smears the glyph; pointing at the actual face does not. */
+.t-medium { -unity-font-definition: url("/Assets/VGC/UI/Fonts/Inter-Medium-SDF.asset"); }
+.t-strong { -unity-font-definition: url("/Assets/VGC/UI/Fonts/Inter-SemiBold-SDF.asset"); }
+.t-mono { -unity-font-definition: url("/Assets/VGC/UI/Fonts/JetBrainsMono-Regular-SDF.asset"); }
+
+/* Text that sits directly over video needs to survive a white frame. */
+.t-over-video {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
+}

@@ -26,6 +26,6 @@ winget install JRSoftware.InnoSetup
 .\packaging\windows\build-installer.ps1 -BuildDir C:\Builds\VideoGameCapture
 ```
 
-The setup is written to `packaging\windows\dist\`. The version comes from `bundleVersion` in `ProjectSettings/ProjectSettings.asset` (pass `-Version 1.2.3` to override). The icon is generated from `Assets/Capture/Images/newVGC.png`.
+The setup is written to `packaging\windows\dist\`. The version comes from `bundleVersion` in `ProjectSettings/ProjectSettings.asset` (pass `-Version 1.2.3` to override). The icon is generated from `Assets/VGC/UI/Brand/VgcLogo.png`.
 
 Silent install (for scripts): `VideoGameCapture-<version>-Setup.exe /VERYSILENT /SUPPRESSMSGBOXES`.
