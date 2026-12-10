@@ -38,7 +38,26 @@ namespace VGC
                 tracker.Add(_fill);
             }
 
+            // Three ways in, because no one of them covers the value being set before the
+            // slider is in a panel. A ChangeEvent is sent with SendEvent, which does nothing
+            // while panel is null, and the whole interface is built detached and attached
+            // afterwards: the initial value in Create raised no event, so every slider but
+            // Brightness opened with an empty track. Brightness was not working either, it
+            // just happened to want the 50% the constructor had already computed from the
+            // default value. Recomputing on attach is what makes the opening state right
+            // however the value arrived; it runs once per slider.
+            RegisterCallback<AttachToPanelEvent>(_ => UpdateFill());
             this.RegisterValueChangedCallback(_ => UpdateFill());
+            UpdateFill();
+        }
+
+        /// <summary>
+        /// Covers the refreshes that deliberately raise no event, such as the volume slider
+        /// following the dock. Those would otherwise leave the fill on the old value.
+        /// </summary>
+        public override void SetValueWithoutNotify(float newValue)
+        {
+            base.SetValueWithoutNotify(newValue);
             UpdateFill();
         }
 
