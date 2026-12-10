@@ -44,7 +44,7 @@ namespace VGC
         public DisplayService Display { get; private set; }
         public HotkeyService Hotkeys { get; private set; }
         public UpdateChecker Updates { get; private set; }
-        public MainView View { get; private set; }
+        public VgcUi View { get; private set; }
 
         public event Action<Toast> ToastRaised;
 
@@ -62,7 +62,7 @@ namespace VGC
             Audio = gameObject.AddComponent<AudioPassthrough>();
             Screenshots = gameObject.AddComponent<ScreenshotService>();
             Updates = gameObject.AddComponent<UpdateChecker>();
-            View = gameObject.AddComponent<MainView>();
+            View = gameObject.AddComponent<VgcUi>();
             Hotkeys = gameObject.AddComponent<HotkeyService>();
 
             // Each service starts in isolation: one failing (e.g. no FMOD) must not take the others down.

@@ -37,6 +37,18 @@ namespace VGC
                     Save();
                 });
 
+            VgcSlider.Create(
+                WideSetting(window, "Interface scale",
+                    "Size of the menus and overlays. This multiplies your display's own scaling, so 1.00 already matches it."),
+                null, 0.75f, 2f, S.uiScale, 1f, "0.00", v =>
+                {
+                    S.uiScale = v;
+                    Save();
+                    // The panel is constant-pixel-size, so this is the only thing that
+                    // resizes the interface; it applies at once, with no restart.
+                    App.View.ApplyUiScale();
+                });
+
             _stats = new VgcToggle(null) { value = S.showStats };
             _stats.RegisterValueChangedCallback(e =>
             {

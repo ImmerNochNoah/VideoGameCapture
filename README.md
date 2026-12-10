@@ -41,6 +41,7 @@ You can turn the Linux build into an installable `.deb` package. Once it's insta
 - **Scaling**: fit, fill, stretch, or integer (pixel-perfect) with smooth or sharp filtering, and an aspect override (auto, 16:9, 4:3).
 - **Screenshots** at the card's full resolution without menus, saved to `Pictures/VideoGameCapture` without stalling the game.
 - **Performance stats** overlay (F3): render fps, capture fps, the real negotiated format and the audio buffer.
+- **Interface scale**: the menus and overlays follow your display's own scaling, and *Settings → Display → Interface scale* multiplies it from 0.75x to 2x if you want them smaller or larger. It applies at once, with no restart, and never touches the picture itself.
 - Settings are saved automatically while you change them.
 
 ## Keyboard shortcuts ⌨️

@@ -12,7 +12,7 @@ namespace VGC
     /// Nothing here runs per frame except the level meter and a few cheap checks; text is only
     /// rebuilt when the value it shows changes.
     /// </summary>
-    public sealed class MainView : MonoBehaviour
+    public sealed class VgcUi : MonoBehaviour
     {
         static readonly (string label, string icon)[] Pages =
         {

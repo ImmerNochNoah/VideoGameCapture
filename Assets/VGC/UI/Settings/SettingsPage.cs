@@ -6,10 +6,10 @@ namespace VGC
     /// <summary>
     /// One page of the settings window.
     ///
-    /// The pages used to be six Build...Page methods on MainView, which made that one file
+    /// The pages used to be six Build...Page methods on VgcUi, which made that one file
     /// 956 lines and meant the controls of every page, and the fields holding them, shared a
     /// single scope. A page now owns its own controls and the refresh that keeps them in
-    /// step with its service, and MainView only routes events to it.
+    /// step with its service, and VgcUi only routes events to it.
     ///
     /// Build runs once, while the window is still detached, so nothing here may assume a
     /// layout. Refresh and Tick run while the window is open.
