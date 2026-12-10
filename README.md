@@ -72,11 +72,11 @@ Settings from versions before 0.1.0 (`Settings.json` next to the executable) are
 
 1. Install **Unity 2022.3.20f1** (any 2022.3 LTS should work).
 2. Download **FMOD for Unity 2.02** from [fmod.com](https://www.fmod.com/download) and import the `.unitypackage` (it isn't included in this repo because of its license). Point the FMOD settings at `FMOD_VGC/Build`, or use the banks in `Assets/StreamingAssets`.
-3. Open `Assets/Scenes/SampleScene.unity` and press Play.
+3. Open `Assets/Scenes/Main.unity` and press Play.
 
 Releases (Windows setup + Linux `.deb`) are built by GitHub Actions when a `v*` tag is pushed; see [packaging/RELEASING.md](packaging/RELEASING.md).
 
-The app code lives in `Assets/VGC`. `AppBootstrap` takes over the scene at startup: it builds the UI Toolkit interface (`Assets/VGC/Resources/VGC/UI`) and the capture, audio and display services. The old scripts in `Assets/Capture` are disabled at runtime and kept only so the scene loads cleanly.
+All of the app lives in `Assets/VGC`. The scene is empty: `AppBootstrap` creates the app on load, and `VgcApp` builds the video camera, its canvas, the UI Toolkit interface (`Assets/VGC/Resources/VGC/UI`) and the capture, audio and display services in code. Nothing is wired up in the scene, so the whole interface reviews as text.
 
 ## Requirements 📑
 
@@ -85,9 +85,9 @@ The app code lives in `Assets/VGC`. `AppBootstrap` takes over the scene at start
 
 ## Libraries and Resources Used 📚
 
-- [LeanTween](https://assetstore.unity.com/packages/tools/animation/leantween-3595)
-- [Unity-UI-Rounded-Corners](https://github.com/kirevdokimov/Unity-UI-Rounded-Corners)
 - [FMOD](https://www.fmod.com/)
+
+Every component and its licence is listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 ## Screenshots V0.0.14
 *Main Menu without a Capture Card*
 ![without a Capture Card](https://img.itch.zone/aW1hZ2UvMjAxNzczNi8yNzMwNzU2OC5wbmc=/original/JDrpDU.png)

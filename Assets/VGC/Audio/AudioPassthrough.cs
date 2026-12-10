@@ -85,6 +85,11 @@ namespace VGC
             _app = app;
             try
             {
+                // The scene is empty, so nothing else carries an FMOD listener. Without one
+                // RuntimeManager.Update logs a warning on the first frame, even though every
+                // event VGC plays is 2D.
+                if (StudioListener.ListenerCount == 0) gameObject.AddComponent<StudioListener>();
+
                 RefreshDevices();
                 ApplyOutputDevice(false);
                 StartCapture();

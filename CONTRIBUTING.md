@@ -7,7 +7,7 @@ Thanks for helping with **VideoGameCapture (VGC)**. Bug fixes, features, capture
 - **A viewer, not a recorder.** VGC shows and plays back what the capture card sends, with as little delay as possible. It never changes the game, the console or the signal. There's no account and no telemetry: the only network request is the optional GitHub update check.
 - **Latency first.** Don't add work to the per-frame path (`Update`, the video shader, the audio drift loop) unless it's needed. No allocations per frame, no blocking I/O on the main thread, and expensive work only when a value changes. Say in the PR what a change costs.
 - **The project must open and compile in Unity 2022.3.20f1 with an empty Console.** That means no errors and no new warnings.
-- **New code goes in `Assets/VGC`**, one service per concern (`Video/`, `Audio/`, `Display/`, ...), wired together in `Core/VgcApp.cs`. The scripts in `Assets/Capture` are legacy: they're disabled at startup and only kept so the scene loads. Don't build on them.
+- **All code goes in `Assets/VGC`**, one service per concern (`Video/`, `Audio/`, `Display/`, ...), wired together in `Core/VgcApp.cs`. The scene is empty by design and the app is built in code, so don't add GameObjects to it: add a service and wire it in `VgcApp`.
 - **The UI follows the design tokens in `Assets/VGC/Resources/VGC/UI/Theme.uss`.** That means one accent colour, dark glass panels, rounded pill buttons and the existing icon set in `Assets/Capture/Images`. Please don't add one-off colours, fonts or radii.
 - **New third-party code or assets must have a licence compatible with GPLv3.** List them under *Libraries and Resources Used* in the README. FMOD for Unity isn't committed by contributors: everyone imports it themselves (see below).
 - **Never commit** secrets, your `settings.json`, Unity's generated folders (`Library/`, `Temp/`, `Logs/`, `UserSettings/`) or build output (`Build/`, `packaging/*/dist/`). Do commit the `.meta` file of every asset you add.
@@ -16,7 +16,7 @@ Thanks for helping with **VideoGameCapture (VGC)**. Bug fixes, features, capture
 
 1. Install **Unity 2022.3.20f1**. Add *Linux Build Support (Mono)* if you want to build for Linux.
 2. Download **FMOD for Unity 2.02** from [fmod.com](https://www.fmod.com/download) and import it (*Assets → Import Package → Custom Package*).
-3. Open `Assets/Scenes/SampleScene.unity` and press **Play**.
+3. Open `Assets/Scenes/Main.unity` and press **Play**.
 
 Your settings in the Editor live in the same per-user folder as the built app. Use *Settings → About → Open settings folder* to find it. Delete `settings.json` there to see the first-run welcome screen again.
 
