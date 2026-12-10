@@ -89,6 +89,61 @@
 .vgc-icon-button.is-large { width: 40px; height: 40px; background-size: 24px 24px; }
 .vgc-icon-button.is-small { width: 28px; height: 28px; background-size: 16px 16px; }
 
+/* ---------------------------------------------------------------- button
+   Text buttons. Heights match the dropdown and text inputs above
+   (34px, 28px small) so a control and a button on one row line up,
+   which the one-off 9px/5px/12px paddings in the old sheet did not.
+
+   Like the icon button, the border is always 2px and transparent, so
+   the focus ring changes a colour and never a size. */
+
+.btn {
+    min-height: 34px;
+    margin: 0;
+    padding: 0 var(--s4);
+    border-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+    border-radius: var(--r-sm);
+    background-color: var(--surface-3);
+    color: var(--text-1);
+    /* The real Medium face. -unity-font-style: bold smears an SDF glyph. */
+    -unity-font-definition: url("/Assets/VGC/UI/Fonts/Inter-Medium-SDF.asset");
+    font-size: var(--t-body);
+    transition-property: background-color, color, scale;
+    transition-duration: var(--dur-fast);
+}
+
+.btn:hover { background-color: var(--surface-4); }
+.btn:active { scale: 0.97 0.97; }
+.btn:focus { border-color: var(--focus); }
+.btn:disabled { opacity: 0.4; }
+
+/* The one place #00318A is used as a fill: it carries white text at
+   full contrast. Interactive state goes to the lighter steps. */
+.btn-primary {
+    background-color: var(--brand-700);
+    color: var(--text-on-brand);
+}
+.btn-primary:hover { background-color: var(--brand-600); }
+
+.btn-ghost {
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--text-2);
+}
+.btn-ghost:hover { background-color: var(--surface-3); color: var(--text-1); }
+
+.btn-small {
+    min-height: 28px;
+    padding: 0 var(--s3);
+    font-size: var(--t-small);
+}
+
+.btn-wide {
+    min-height: 40px;
+    margin-top: var(--s5);
+    font-size: var(--t-large);
+}
+
 /* ---------------------------------------------------------------- toggle
    Unity's checkmark element becomes the track; the thumb is a child of
    it, positioned absolutely and moved with translate so turning a

@@ -22,35 +22,13 @@
     left: 0; top: 0; right: 0; bottom: 0;
 }
 
-/* Elements that fade out when the user is idle */
-.vgc-root.idle 
 /* ---------------------------------------------------------------- icons */
 
 .icon-close { background-image: url("/Assets/VGC/UI/Icons/x.png"); }
 
-/* ---------------------------------------------------------------- buttons */
-
-.btn {
-    margin: 0;
-    padding: 9px 18px;
-    border-width: 0;
-    border-radius: var(--radius-small);
-    background-color: var(--bg-hover);
-    color: var(--text);
-    font-size: 15px;
-    -unity-font-style: bold;
-    transition-property: background-color, scale;
-    transition-duration: 0.12s;
-}
-.btn:hover { background-color: rgb(62, 66, 80); }
-.btn:active { scale: 0.97 0.97; }
-.btn-primary { background-color: var(--accent); color: rgb(255, 255, 255); }
-.btn-primary:hover { background-color: var(--accent-hover); }
-.btn-ghost { background-color: rgba(0, 0, 0, 0); color: var(--text-dim); }
-.btn-ghost:hover { background-color: var(--bg-hover); color: var(--text); }
-.btn-danger:hover { background-color: var(--err); }
-.btn-small { padding: 5px 12px; font-size: 13px; }
-.btn-wide { margin-top: 18px; padding: 12px 18px; font-size: 16px; }
+/* ---------------------------------------------------------------- buttons
+   The .btn family moved to Controls.uss with the rest of the control
+   library. The idle fade moved to Layout.uss. */
 
 .icon-btn {
     width: 40px;
