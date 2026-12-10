@@ -91,13 +91,22 @@ All of the app lives in `Assets/VGC`. The scene is empty: `AppBootstrap` creates
 - [Lucide](https://lucide.dev/) for the icons
 
 Every component and its licence is listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
-## Screenshots V0.0.14
-*Main Menu without a Capture Card*
-![without a Capture Card](https://img.itch.zone/aW1hZ2UvMjAxNzczNi8yNzMwNzU2OC5wbmc=/original/JDrpDU.png)
-## Screenshots V0.0.8
-*Main Menu with a Nintendo Switch*
-![Nintendo Switch](https://img.itch.zone/aW1hZ2UvMjAxNzczNi8xOTI1NDQyMy5wbmc=/original/OY1T%2BT.png)
-*This is how you use the software*
-![VideoGameCapture tutorial](https://i.imgur.com/xpNwiPG.png)
+## Screenshots
+
+*First run: pick the capture card and its audio input.*
+
+![The first-run dialog, asking for a capture device and an audio input](docs/screenshots/first-run.png)
+
+*Settings, Video: the device, the format asked of it, and how the picture is fitted to the window.*
+
+![The settings window on the Video page](docs/screenshots/settings-video.png)
+
+*Settings, Picture: range conversion for grey blacks, then brightness, contrast and saturation.*
+
+![The settings window on the Picture page](docs/screenshots/settings-picture.png)
+
+*No signal, shown when the card is connected but the console is off.*
+
+![The no-signal screen](docs/screenshots/no-signal.png)
 
 Licensed under GPLv3. If you use this code, you must keep it open and give credit.
