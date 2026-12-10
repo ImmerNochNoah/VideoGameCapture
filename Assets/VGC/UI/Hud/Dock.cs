@@ -63,8 +63,13 @@ namespace VGC
             RegisterCallback<PointerEnterEvent>(_ => PointerOver = true);
             RegisterCallback<PointerLeaveEvent>(_ => PointerOver = false);
 
-            // Set after the children exist, so it covers all of them.
-            this.Query<VisualElement>().ForEach(e => e.focusable = false);
+            // The slider only: a focused slider eats the arrow keys, which are the
+            // volume hotkey, so it would both move itself and change the volume for one
+            // press. The buttons stay in the focus order; sweeping the whole subtree
+            // took them out of it, which left the dock unreachable by keyboard and made
+            // the focus ring in Controls.uss dead style.
+            _volume.focusable = false;
+            _volume.Query<VisualElement>().ForEach(e => e.focusable = false);
         }
 
         static IconButton Action(string icon, string tooltip, System.Action onClick)

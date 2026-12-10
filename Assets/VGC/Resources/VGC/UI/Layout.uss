@@ -176,6 +176,13 @@
 
 .vgc-root.idle .chrome { opacity: 0; }
 
+/* Faded is not gone: an element at opacity 0 still takes the click, and the
+   invisible dock was swallowing the double-click that puts the video
+   fullscreen. visibility also covers the children, which picking-mode on the
+   parent does not, but it cannot be animated, so VgcUi adds this class once
+   the fade above has finished. */
+.vgc-root.idle-done .chrome { visibility: hidden; }
+
 /* The dock is centred with a -50% translate, so the idle state has to
    restate it or the bar jumps to the right as it slides away. */
 .vgc-root.idle .vgc-dock { translate: -50% 24px; }

@@ -139,7 +139,7 @@
     color: var(--text-1);
 }
 
-.vgc-settings__nav-item:focus { border-color: var(--focus); }
+.kbd-nav .vgc-settings__nav-item:focus { border-color: var(--focus); }
 
 /* #00318A is too dark to read as "selected" against this panel, so the
    selected entry uses the lighter step on a tint of it. */

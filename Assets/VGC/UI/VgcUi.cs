@@ -53,6 +53,7 @@ namespace VGC
             _app = app;
             BuildDocument();
             QueryElements();
+            WireFocusVisible();
             WireStaticControls();
             BuildPages();
 
@@ -70,6 +71,10 @@ namespace VGC
 
             var s = app.Settings.Data;
             _welcome.SetOpen(!s.onboardingDone && string.IsNullOrEmpty(s.captureDevice));
+            // The dialog puts the keyboard on Start so Return works. That is worth a ring:
+            // focus was moved for the user, not by them, so nothing else would say where
+            // it went. A click anywhere drops it again.
+            if (_welcome.IsOpen) SetKeyboardNav(true);
 
             OnVideoDevicesChanged();
             OnAudioDevicesChanged();
@@ -187,6 +192,34 @@ namespace VGC
             _root.Add(_toasts);
         }
 
+        /// <summary>
+        /// USS has no :focus-visible, so the distinction is made here: the focus ring is
+        /// only drawn once the keyboard has been used to move around. Without this,
+        /// clicking a button leaves a ring on it until something else is clicked, which
+        /// reads as "stuck" rather than as "this is where the keyboard is".
+        /// </summary>
+        void WireFocusVisible()
+        {
+            // Trickle down, so the modality is known before the control reacts to the
+            // same event and draws itself.
+            _root.RegisterCallback<PointerDownEvent>(
+                _ => SetKeyboardNav(false), TrickleDown.TrickleDown);
+
+            _root.RegisterCallback<NavigationMoveEvent>(
+                _ => SetKeyboardNav(true), TrickleDown.TrickleDown);
+
+            _root.RegisterCallback<KeyDownEvent>(e =>
+            {
+                if (e.keyCode == KeyCode.Tab || e.keyCode == KeyCode.UpArrow ||
+                    e.keyCode == KeyCode.DownArrow || e.keyCode == KeyCode.LeftArrow ||
+                    e.keyCode == KeyCode.RightArrow)
+                    SetKeyboardNav(true);
+            }, TrickleDown.TrickleDown);
+        }
+
+        /// <summary>Draws or drops the focus rings. Also called when focus is moved in code.</summary>
+        void SetKeyboardNav(bool on) => _root.EnableInClassList("kbd-nav", on);
+
         void WireStaticControls()
         {
             // Video surface: double-click toggles fullscreen. Closing the settings window
@@ -286,6 +319,10 @@ namespace VGC
         }
 
         public void Blur() => FocusedElement?.Blur();
+
+        /// <summary>Matches --dur-slow, the idle fade in Layout.uss.</summary>
+        const long IdleFadeMs = 220;
+        IVisualElementScheduledItem _idleDone;
 
         VisualElement FocusedElement => _root.panel?.focusController?.focusedElement as VisualElement;
 
@@ -390,7 +427,21 @@ namespace VGC
         void RefreshIdle()
         {
             bool idle = _app.Display.IsIdle && !_settings.IsOpen && _app.Capture.State == CaptureState.Live;
+            if (idle == _root.ClassListContains("idle")) return;
             _root.EnableInClassList("idle", idle);
+
+            // Chrome at opacity 0 still takes clicks, so it has to be taken out of
+            // picking as well, which only visibility does for a whole subtree. That
+            // cannot be animated, so it waits for the fade to finish; waking removes it
+            // first, before anything is drawn.
+            _idleDone?.Pause();
+            _idleDone = null;
+            if (idle)
+                _idleDone = _root.schedule
+                    .Execute(() => _root.AddToClassList("idle-done"))
+                    .StartingIn(IdleFadeMs);
+            else
+                _root.RemoveFromClassList("idle-done");
         }
 
         void RefreshVolume()
