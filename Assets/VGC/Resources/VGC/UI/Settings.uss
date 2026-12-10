@@ -1,0 +1,245 @@
+/* ------------------------------------------------------------------
+   VideoGameCapture settings window.
+
+   A scrim over the video with a centred panel on it: page list down
+   the left, the selected page scrolling on the right. Below 900px of
+   window width the panel fills the window and the list becomes a
+   horizontal strip, which SettingsPanel marks with .is-narrow.
+
+   Every value comes from Tokens.uss. USS has no box-shadow, so the
+   panel lifts off the video with an opaque surface, a hairline and the
+   nine-sliced shadow behind it.
+   ------------------------------------------------------------------ */
+
+/* ---------------------------------------------------------------- scrim */
+
+.vgc-settings {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--scrim);
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: var(--dur-slow);
+    transition-timing-function: ease-out;
+}
+
+.vgc-settings.is-open { opacity: 1; }
+
+/* Closed. visibility rather than display, so the panel keeps its
+   layout and the opening transition has a value to run from; it also
+   stops the scrim picking up clicks meant for the video. */
+.vgc-settings.is-hidden { visibility: hidden; }
+
+/* ---------------------------------------------------------------- panel */
+
+.vgc-settings__panel {
+    width: 92%;
+    max-width: 940px;
+    height: 88%;
+    max-height: 640px;
+    border-width: 1px;
+    border-color: var(--hairline);
+    border-radius: var(--r-xl);
+    background-color: var(--surface-sheet);
+    overflow: hidden;
+    scale: 0.98 0.98;
+    translate: 0 8px;
+    transition-property: scale, translate;
+    transition-duration: var(--dur-slow);
+    transition-timing-function: ease-out;
+}
+
+.vgc-settings.is-open .vgc-settings__panel {
+    scale: 1 1;
+    translate: 0 0;
+}
+
+/* Full window: no rounding or border to run along a screen edge. */
+.vgc-settings.is-narrow .vgc-settings__panel {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    border-width: 0;
+    border-radius: 0;
+}
+
+/* ---------------------------------------------------------------- header */
+
+.vgc-settings__head {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    padding: var(--s4) var(--s4) var(--s4) var(--s6);
+    border-bottom-width: 1px;
+    border-color: var(--hairline);
+}
+
+.vgc-settings__title {
+    -unity-font-definition: url("/Assets/VGC/UI/Fonts/Inter-SemiBold-SDF.asset");
+    font-size: var(--t-title);
+    color: var(--text-1);
+}
+
+/* ---------------------------------------------------------------- body */
+
+.vgc-settings__body {
+    flex-grow: 1;
+    flex-direction: row;
+    min-height: 0;
+}
+
+.vgc-settings.is-narrow .vgc-settings__body { flex-direction: column; }
+
+/* ---------------------------------------------------------------- page list */
+
+.vgc-settings__nav {
+    width: 196px;
+    flex-shrink: 0;
+    padding: var(--s3) var(--s2);
+    border-right-width: 1px;
+    border-color: var(--hairline);
+}
+
+.vgc-settings.is-narrow .vgc-settings__nav {
+    width: auto;
+    flex-direction: row;
+    justify-content: center;
+    padding: var(--s2);
+    border-right-width: 0;
+    border-bottom-width: 1px;
+    border-color: var(--hairline);
+}
+
+.vgc-settings__nav-item {
+    height: 36px;
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 1;
+    min-width: 0;
+    margin: 1px 0;
+    padding: 0 var(--s3);
+    border-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+    border-radius: var(--r-sm);
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--text-2);
+    font-size: var(--t-body);
+    transition-property: background-color, color;
+    transition-duration: var(--dur-fast);
+}
+
+.vgc-settings.is-narrow .vgc-settings__nav-item { margin: 0 1px; }
+
+.vgc-settings__nav-item:hover {
+    background-color: var(--surface-3);
+    color: var(--text-1);
+}
+
+.vgc-settings__nav-item:focus { border-color: var(--focus); }
+
+/* #00318A is too dark to read as "selected" against this panel, so the
+   selected entry uses the lighter step on a tint of it. */
+.vgc-settings__nav-item.is-selected {
+    background-color: var(--brand-tint);
+    color: var(--brand-400);
+}
+
+.vgc-settings__nav-icon {
+    width: var(--icon-small);
+    height: var(--icon-small);
+    flex-shrink: 0;
+    margin-right: var(--s3);
+    background-size: 16px 16px;
+    -unity-background-image-tint-color: var(--text-2);
+}
+
+.vgc-settings__nav-item:hover .vgc-settings__nav-icon { -unity-background-image-tint-color: var(--text-1); }
+.vgc-settings__nav-item.is-selected .vgc-settings__nav-icon { -unity-background-image-tint-color: var(--brand-400); }
+
+/* No colour here on purpose: colour is inherited in UI Toolkit, so the
+   label follows the entry's hover and selected states without each one
+   needing a second rule. */
+.vgc-settings__nav-label {
+    -unity-font-definition: url("/Assets/VGC/UI/Fonts/Inter-Medium-SDF.asset");
+    font-size: var(--t-body);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* A strip of six entries has no room for icons as well as labels. */
+.vgc-settings.is-narrow .vgc-settings__nav-icon { display: none; }
+.vgc-settings.is-narrow .vgc-settings__nav-item { padding: 0 var(--s2); }
+
+/* ---------------------------------------------------------------- content */
+
+.vgc-settings__content {
+    flex-grow: 1;
+    min-width: 0;
+}
+
+.vgc-settings__content .unity-scroll-view__content-container {
+    padding: var(--s5) var(--s6) var(--s8) var(--s6);
+}
+
+.vgc-settings__page { flex-grow: 1; }
+
+/* ---------------------------------------------------------------- page content
+   Group titles, hint lines, button rows and the shortcut table. These
+   still carry the class names the pages have used since the drawer; the
+   page split replaces them with real controls. */
+
+.section-title {
+    margin: var(--s6) 0 var(--s2) 0;
+    -unity-font-definition: url("/Assets/VGC/UI/Fonts/Inter-SemiBold-SDF.asset");
+    font-size: var(--t-small);
+    color: var(--text-3);
+    letter-spacing: 1px;
+}
+
+.section-title.first { margin-top: 0; }
+
+.info {
+    margin: var(--s1) 0 var(--s2) 0;
+    font-size: var(--t-small);
+    color: var(--text-3);
+    white-space: normal;
+}
+
+.info.ok { color: var(--ok); }
+.info.warn { color: var(--warn); }
+.info.err { color: var(--err); }
+
+.row {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    margin: var(--s2) 0;
+}
+
+.row .btn { margin: 0 var(--s2) 0 0; }
+
+.shortcut-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--s2) 0;
+    border-bottom-width: 1px;
+    border-color: var(--hairline);
+}
+
+.kbd {
+    flex-shrink: 0;
+    margin-left: var(--s4);
+    padding: 2px var(--s2);
+    border-width: 1px;
+    border-color: var(--hairline-strong);
+    border-radius: var(--r-sm);
+    background-color: var(--surface-3);
+    -unity-font-definition: url("/Assets/VGC/UI/Fonts/JetBrainsMono-Regular-SDF.asset");
+    font-size: var(--t-small);
+    color: var(--text-2);
+}

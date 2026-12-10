@@ -19,11 +19,16 @@ namespace VGC
             (1024, 768), (720, 576), (720, 480), (640, 480),
         };
         static readonly int[] FpsChoices = { 240, 144, 120, 60, 50, 30, 25, 24 };
-        static readonly string[] Tabs = { "Video", "Picture", "Audio", "Display", "Shortcuts", "About" };
+        static readonly (string label, string icon)[] Pages =
+        {
+            ("Video", "monitor"), ("Picture", "sliders-horizontal"), ("Audio", "volume-2"),
+            ("Display", "gauge"), ("Shortcuts", "keyboard"), ("About", "info"),
+        };
 
         VgcApp _app;
         UIDocument _doc;
-        VisualElement _root, _hit, _welcome, _drawer;
+        VisualElement _root, _hit, _welcome;
+        SettingsPanel _settings;
         MessageOverlay _message;
         UpdateBanner _banner;
         ToastHost _toasts;
@@ -32,11 +37,6 @@ namespace VGC
         StatsOverlay _statsOverlay;
         VolumeOsd _volumeOsd;
         DropdownField _welcomeVideo, _welcomeAudio;
-        ScrollView _pages;
-
-        readonly List<Button> _tabButtons = new List<Button>();
-        readonly List<VisualElement> _tabPages = new List<VisualElement>();
-        int _currentTab;
 
         // Settings page controls that need refreshing from outside.
         VgcDropdown _videoDevice, _videoResolution, _videoFps, _audioInput, _audioOutput;
@@ -45,14 +45,13 @@ namespace VGC
         VgcDropdown _range;
         VgcToggle _fullscreenToggle, _statsToggle;
 
-        bool _drawerOpen;
         float _osdHideAt = -1f;
         float _nextSlowTick;
         string _lastFormatText = "";
         float _pendingLatency = -1f, _pendingLatencyAt;
         float _pendingBuffer = -1f, _pendingBufferAt;
 
-        public bool IsDrawerOpen => _drawerOpen;
+        public bool IsSettingsOpen => _settings.IsOpen;
 
         // ================================================================ setup
 
@@ -62,7 +61,7 @@ namespace VGC
             BuildDocument();
             QueryElements();
             WireStaticControls();
-            BuildTabs();
+            BuildPages();
 
             app.Capture.StateChanged += OnCaptureChanged;
             app.Capture.FormatChanged += OnCaptureChanged;
@@ -71,7 +70,7 @@ namespace VGC
             app.Audio.DevicesChanged += OnAudioDevicesChanged;
             app.Audio.VolumeChanged += RefreshVolume;
             app.Display.IdleChanged += RefreshIdle;
-            app.Display.KeepAwake = () => _drawerOpen || _dock.PointerOver || !_welcome.ClassListContains("hidden");
+            app.Display.KeepAwake = () => _settings.IsOpen || _dock.PointerOver || !_welcome.ClassListContains("hidden");
             app.Updates.UpdateAvailable += ShowUpdateBanner;
             app.Updates.ManualCheckFinished += msg => SetInfo(_updateInfo, msg, string.IsNullOrEmpty(msg) ? "" : "ok");
             app.ToastRaised += ShowToast;
@@ -94,6 +93,7 @@ namespace VGC
             var theme = Resources.Load<StyleSheet>("VGC/UI/Theme");
             var controls = Resources.Load<StyleSheet>("VGC/UI/Controls");
             var layout = Resources.Load<StyleSheet>("VGC/UI/Layout");
+            var settings = Resources.Load<StyleSheet>("VGC/UI/Settings");
             var panel = Resources.Load<PanelSettings>("VGC/UI/VGCPanelSettings");
             if (panel == null)
             {
@@ -126,6 +126,7 @@ namespace VGC
             // still applies to the HUD, which moves to these controls next.
             if (controls != null) target.styleSheets.Add(controls);
             if (layout != null) target.styleSheets.Add(layout);
+            if (settings != null) target.styleSheets.Add(settings);
             _root.style.position = Position.Absolute;
             _root.style.left = _root.style.top = _root.style.right = _root.style.bottom = 0;
             _root.pickingMode = PickingMode.Ignore;
@@ -161,22 +162,19 @@ namespace VGC
             _welcomeVideo = _root.Q<DropdownField>("welcome-video");
             _welcomeAudio = _root.Q<DropdownField>("welcome-audio");
 
-            _drawer = _root.Q("drawer");
-            _pages = _root.Q<ScrollView>("pages");
-
             // The overlays build themselves rather than being looked up by name.
-            // "chrome" opts them into the idle fade that Theme.uss drives.
-            _dock = new Dock();
-            _root.Add(_dock);
-
+            // "chrome" opts them into the idle fade that Layout.uss drives.
+            //
+            // UI Toolkit draws siblings in the order they are added, so this order is the
+            // stacking order. The HUD goes down first, the settings window over all of it
+            // (a full-window one otherwise had the status pill sitting on its title), and
+            // toasts last: they report what just happened and have to be readable even
+            // while settings is open.
             _message = new MessageOverlay();
             _root.Add(_message);
 
-            _banner = new UpdateBanner();
-            _root.Add(_banner);
-
-            _toasts = new ToastHost();
-            _root.Add(_toasts);
+            _dock = new Dock();
+            _root.Add(_dock);
 
             _statusPill = new StatusPill();
             _statusPill.AddToClassList("chrome");
@@ -186,16 +184,25 @@ namespace VGC
             _root.Add(_statsOverlay);
             _root.Add(_volumeOsd);
             SetVisible(_statsOverlay, false);
+
+            _banner = new UpdateBanner();
+            _root.Add(_banner);
+
+            _settings = new SettingsPanel();
+            _settings.CloseRequested += () => SetSettingsOpen(false);
+            _root.Add(_settings);
+
+            _toasts = new ToastHost();
+            _root.Add(_toasts);
         }
 
         void WireStaticControls()
         {
-            // Video surface: double-click = fullscreen, click = close drawer.
+            // Video surface: double-click toggles fullscreen. Closing the settings window
+            // is the scrim's job, and the scrim covers this layer whenever it is open.
             _hit.RegisterCallback<PointerDownEvent>(e =>
             {
-                if (e.button != 0) return;
-                if (e.clickCount == 2) _app.Display.ToggleFullscreen();
-                else if (_drawerOpen) SetDrawerOpen(false);
+                if (e.button == 0 && e.clickCount == 2) _app.Display.ToggleFullscreen();
             });
 
             // Dock
@@ -208,8 +215,7 @@ namespace VGC
                 _app.ShowToast("Audio resynced.");
             };
             _dock.FullscreenClicked += () => _app.Display.ToggleFullscreen();
-            _dock.SettingsClicked += ToggleDrawer;
-            _root.Q<Button>("drawer-close").clicked += () => SetDrawerOpen(false);
+            _dock.SettingsClicked += ToggleSettings;
 
             // Welcome
             _root.Q<Button>("welcome-start").clicked += () =>
@@ -236,12 +242,12 @@ namespace VGC
 
         // ================================================================ public API (hotkeys)
 
-        public void ToggleDrawer() => SetDrawerOpen(!_drawerOpen);
+        public void ToggleSettings() => SetSettingsOpen(!_settings.IsOpen);
 
-        public void OpenDrawer(int tab)
+        public void OpenSettings(int page)
         {
-            SelectTab(tab);
-            SetDrawerOpen(true);
+            _settings.Select(page);
+            SetSettingsOpen(true);
         }
 
         public void ToggleStats()
@@ -322,7 +328,7 @@ namespace VGC
                 _nextSlowTick = now + 0.25f;
                 RefreshStatusFormat();
                 if (_app.Settings.Data.showStats) RefreshStats();
-                if (_drawerOpen && _currentTab == 2) RefreshAudioInfo();
+                if (_settings.IsOpen && _settings.Current == 2) RefreshAudioInfo();
             }
 
             if (_fullscreenToggle != null && _fullscreenToggle.value != Screen.fullScreen)
@@ -350,14 +356,14 @@ namespace VGC
                     break;
                 case CaptureState.Idle:
                     _message.Show(welcomeShown ? null : "gamepad-2", "No capture device selected",
-                        "Choose your capture card to start.", "Choose device", () => OpenDrawer(0));
+                        "Choose your capture card to start.", "Choose device", () => OpenSettings(0));
                     if (welcomeShown) _message.Hide();
                     break;
                 case CaptureState.Opening:
                     _message.Show("gamepad-2", "Connecting…", s.captureDevice, null, null);
                     break;
                 case CaptureState.DeviceMissing:
-                    _message.Show("triangle-exclamation-point", "Capture device not found", cap.StatusDetail, "Choose another", () => OpenDrawer(0));
+                    _message.Show("triangle-exclamation-point", "Capture device not found", cap.StatusDetail, "Choose another", () => OpenSettings(0));
                     break;
                 case CaptureState.NoSignal:
                     _message.Show("triangle-exclamation-point", "No signal", cap.StatusDetail, null, null);
@@ -367,7 +373,7 @@ namespace VGC
                     break;
             }
 
-            if (_drawerOpen) RefreshVideoInfo();
+            if (_settings.IsOpen) RefreshVideoInfo();
             RefreshIdle();
         }
 
@@ -389,12 +395,12 @@ namespace VGC
             if (text == _lastFormatText) return;
             _lastFormatText = text;
             _statusPill.SetFormat(text);
-            if (_drawerOpen) RefreshVideoInfo();
+            if (_settings.IsOpen) RefreshVideoInfo();
         }
 
         void RefreshIdle()
         {
-            bool idle = _app.Display.IsIdle && !_drawerOpen && _app.Capture.State == CaptureState.Live;
+            bool idle = _app.Display.IsIdle && !_settings.IsOpen && _app.Capture.State == CaptureState.Live;
             _root.EnableInClassList("idle", idle);
         }
 
@@ -449,12 +455,11 @@ namespace VGC
 
         void ShowToast(Toast t) => _toasts.Show(t);
 
-        // ================================================================ drawer
+        // ================================================================ settings
 
-        void SetDrawerOpen(bool open)
+        void SetSettingsOpen(bool open)
         {
-            _drawerOpen = open;
-            _drawer.EnableInClassList("open", open);
+            _settings.SetOpen(open);
             if (!open) Blur();
             else
             {
@@ -464,40 +469,18 @@ namespace VGC
             RefreshIdle();
         }
 
-        void BuildTabs()
+        void BuildPages()
         {
-            var tabs = _root.Q("tabs");
-            for (int i = 0; i < Tabs.Length; i++)
-            {
-                int index = i;
-                var b = new Button(() => SelectTab(index)) { text = Tabs[i] };
-                b.AddToClassList("tab");
-                tabs.Add(b);
-                _tabButtons.Add(b);
+            var pages = new VisualElement[Pages.Length];
+            for (int i = 0; i < Pages.Length; i++)
+                pages[i] = _settings.AddPage(Pages[i].label, Pages[i].icon);
 
-                var page = new VisualElement();
-                _pages.Add(page);
-                _tabPages.Add(page);
-            }
-
-            BuildVideoPage(_tabPages[0]);
-            BuildPicturePage(_tabPages[1]);
-            BuildAudioPage(_tabPages[2]);
-            BuildDisplayPage(_tabPages[3]);
-            BuildShortcutsPage(_tabPages[4]);
-            BuildAboutPage(_tabPages[5]);
-            SelectTab(0);
-        }
-
-        void SelectTab(int index)
-        {
-            _currentTab = index;
-            for (int i = 0; i < _tabPages.Count; i++)
-            {
-                SetVisible(_tabPages[i], i == index);
-                _tabButtons[i].EnableInClassList("selected", i == index);
-            }
-            _pages.scrollOffset = Vector2.zero;
+            BuildVideoPage(pages[0]);
+            BuildPicturePage(pages[1]);
+            BuildAudioPage(pages[2]);
+            BuildDisplayPage(pages[3]);
+            BuildShortcutsPage(pages[4]);
+            BuildAboutPage(pages[5]);
         }
 
         // ---------------------------------------------------------------- Video

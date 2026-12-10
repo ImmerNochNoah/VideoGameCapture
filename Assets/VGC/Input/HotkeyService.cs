@@ -38,7 +38,7 @@ namespace VGC
 
             bool ctrl = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
 
-            if (Input.GetKeyDown(KeyCode.Escape)) view.ToggleDrawer();
+            if (Input.GetKeyDown(KeyCode.Escape)) view.ToggleSettings();
 
             if (Input.GetKeyDown(KeyCode.F11) || Input.GetKeyDown(KeyCode.F5)) _app.Display.ToggleFullscreen();
             if (Input.GetKeyDown(KeyCode.F9)) _app.Screenshots.Take();
@@ -52,7 +52,7 @@ namespace VGC
 
             float step = 0f;
             // With the drawer open, arrow keys belong to the focused setting (slider, dropdown).
-            if (!view.IsDrawerOpen)
+            if (!view.IsSettingsOpen)
             {
                 if (Input.GetKeyDown(KeyCode.UpArrow)) step += VolumeStep;
                 if (Input.GetKeyDown(KeyCode.DownArrow)) step -= VolumeStep;

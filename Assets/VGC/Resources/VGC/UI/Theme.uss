@@ -1,12 +1,15 @@
 /* ------------------------------------------------------------------
-   VideoGameCapture interface styles for the current HUD and drawer.
+   VideoGameCapture styles not yet rebuilt on the control library.
 
-   Colours, spacing, radii, type and timings come from Tokens.uss,
-   which is loaded before this sheet and attached to the panel root
-   as well, so dropdown popups pick the tokens up.
+   What is left is the first-run welcome screen and the plain Unity
+   dropdowns on it. Everything else now lives in Controls.uss,
+   Layout.uss or Settings.uss. Colours, spacing, radii, type and
+   timings come from Tokens.uss, which is loaded before this sheet and
+   attached to the panel root as well, so dropdown popups pick the
+   tokens up.
 
-   This sheet is replaced piece by piece as the control library and
-   the settings panel land. Do not add new colours here.
+   This sheet goes when the welcome screen is redesigned. Do not add
+   new colours here.
    ------------------------------------------------------------------ */
 
 
@@ -21,32 +24,6 @@
     position: absolute;
     left: 0; top: 0; right: 0; bottom: 0;
 }
-
-/* ---------------------------------------------------------------- icons */
-
-.icon-close { background-image: url("/Assets/VGC/UI/Icons/x.png"); }
-
-/* ---------------------------------------------------------------- buttons
-   The .btn family moved to Controls.uss with the rest of the control
-   library. The idle fade moved to Layout.uss. */
-
-.icon-btn {
-    width: 40px;
-    height: 40px;
-    margin: 0 2px;
-    padding: 0;
-    border-width: 0;
-    border-radius: var(--radius-small);
-    background-color: rgba(0, 0, 0, 0);
-    -unity-background-image-tint-color: var(--text);
-    background-size: 22px 22px;
-    transition-property: background-color, scale;
-    transition-duration: 0.12s;
-}
-.icon-btn:hover { background-color: var(--bg-hover); }
-.icon-btn:active { scale: 0.92 0.92; }
-.icon-btn.active { -unity-background-image-tint-color: var(--accent-hover); }
-.btn-small-icon { width: 28px; height: 28px; background-size: 14px 14px; }
 
 /* ---------------------------------------------------------------- cards / messages */
 
@@ -100,77 +77,6 @@
 
 /* ---------------------------------------------------------------- toasts */
 
-
-/* ---------------------------------------------------------------- drawer */
-
-.drawer {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: 460px;
-    background-color: var(--bg);
-    border-left-width: 1px;
-    border-color: var(--line);
-    translate: 100% 0;
-    transition-property: translate;
-    transition-duration: 0.22s;
-    transition-timing-function: ease-out-cubic;
-}
-.drawer.open { translate: 0 0; }
-
-.drawer-header {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    padding: 18px 16px 8px 24px;
-}
-.drawer-title { font-size: 22px; -unity-font-style: bold; }
-
-.tabs {
-    flex-direction: row;
-    flex-wrap: wrap;
-    padding: 4px 18px 10px 18px;
-    border-bottom-width: 1px;
-    border-color: var(--line);
-}
-.tab {
-    margin: 0 4px 6px 0;
-    padding: 6px 12px;
-    border-width: 0;
-    border-radius: 16px;
-    background-color: rgba(0, 0, 0, 0);
-    color: var(--text-dim);
-    font-size: 14px;
-}
-.tab:hover { background-color: var(--bg-hover); color: var(--text); }
-.tab.selected { background-color: var(--accent); color: rgb(255, 255, 255); -unity-font-style: bold; }
-
-.pages { flex-grow: 1; }
-.pages .unity-scroll-view__content-container { padding: 14px 24px 40px 24px; }
-
-.section-title {
-    margin: 18px 0 8px 0;
-    color: var(--text-dim);
-    font-size: 12px;
-    -unity-font-style: bold;
-    letter-spacing: 1px;
-}
-.section-title.first { margin-top: 4px; }
-.info { color: var(--text-dim); font-size: 13px; white-space: normal; margin: 2px 0 6px 0; }
-.info.ok { color: var(--ok); }
-.info.warn { color: var(--warn); }
-.info.err { color: var(--err); }
-.row { flex-direction: row; align-items: center; margin: 4px 0; }
-.row .btn { margin-right: 8px; }
-.shortcut-row { flex-direction: row; justify-content: space-between; padding: 7px 0; border-bottom-width: 1px; border-color: var(--line); }
-.kbd {
-    padding: 2px 8px;
-    border-radius: 5px;
-    background-color: var(--bg-hover);
-    font-size: 13px;
-    -unity-font-style: bold;
-}
 
 /* ---------------------------------------------------------------- built-in controls, restyled */
 

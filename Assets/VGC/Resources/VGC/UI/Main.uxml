@@ -1,7 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <ui:VisualElement name="root" class="vgc-root" picking-mode="Ignore">
 
-        <!-- Clicks on the video itself: double-click toggles fullscreen, single click closes the drawer. -->
+        <!-- Clicks on the video itself: double-click toggles fullscreen. -->
         <ui:VisualElement name="hit" class="hit-layer" />
 
         <!-- First run -->
@@ -15,16 +15,6 @@
                 <ui:Button name="welcome-start" text="Start" class="btn btn-primary btn-wide" />
                 <ui:Label text="You can change everything later in Settings (Esc)." class="hint" />
             </ui:VisualElement>
-        </ui:VisualElement>
-
-        <!-- Settings drawer -->
-        <ui:VisualElement name="drawer" class="drawer">
-            <ui:VisualElement class="drawer-header">
-                <ui:Label text="Settings" class="drawer-title" />
-                <ui:Button name="drawer-close" class="icon-btn icon-close" tooltip="Close (Esc)" />
-            </ui:VisualElement>
-            <ui:VisualElement name="tabs" class="tabs" />
-            <ui:ScrollView name="pages" class="pages" horizontal-scroller-visibility="Hidden" />
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>
