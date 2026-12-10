@@ -27,10 +27,12 @@
        which is what lets text-shadow work over bright video. */
     -unity-font-definition: url("/Assets/VGC/UI/Fonts/Inter-Regular-SDF.asset");
 
-    --font-body: url("/Assets/VGC/UI/Fonts/Inter-Regular-SDF.asset");
-    --font-medium: url("/Assets/VGC/UI/Fonts/Inter-Medium-SDF.asset");
-    --font-strong: url("/Assets/VGC/UI/Fonts/Inter-SemiBold-SDF.asset");
-    --font-mono: url("/Assets/VGC/UI/Fonts/JetBrainsMono-Regular-SDF.asset");
+    /* The faces are not exposed as tokens: USS resolves url() to an asset
+       reference when the sheet is imported and stores it in the stylesheet, so
+       the reference cannot survive a var() indirection. Carrying one through a
+       custom property made the player log "Invalid value for font
+       MissingAssetReference" and fall back to the built-in font. Rules below
+       name the face directly instead. */
 
     /* Type scale. 14px is the body size for a desktop app at
        constant pixel size; the old sheet used 15px with no scale. */

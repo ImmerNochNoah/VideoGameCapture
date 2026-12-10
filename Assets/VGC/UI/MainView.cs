@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Text;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -37,11 +36,11 @@ namespace VGC
         int _currentTab;
 
         // Settings page controls that need refreshing from outside.
-        DropdownField _videoDevice, _videoResolution, _videoFps, _audioInput, _audioOutput;
+        VgcDropdown _videoDevice, _videoResolution, _videoFps, _audioInput, _audioOutput;
         Label _videoInfo, _audioInfo, _updateInfo;
-        Slider _brightness, _contrast, _saturation, _audioVolume, _latency, _buffer;
-        DropdownField _range;
-        Toggle _fullscreenToggle, _statsToggle;
+        VgcSlider _brightness, _contrast, _saturation, _audioVolume, _latency, _buffer;
+        VgcDropdown _range;
+        VgcToggle _fullscreenToggle, _statsToggle;
 
         bool _drawerOpen, _pointerOverDock;
         Action _messageActionHandler;
@@ -91,6 +90,7 @@ namespace VGC
             var tree = Resources.Load<VisualTreeAsset>("VGC/UI/Main");
             var tokens = Resources.Load<StyleSheet>("VGC/UI/Tokens");
             var theme = Resources.Load<StyleSheet>("VGC/UI/Theme");
+            var controls = Resources.Load<StyleSheet>("VGC/UI/Controls");
             var panel = Resources.Load<PanelSettings>("VGC/UI/VGCPanelSettings");
             if (panel == null)
             {
@@ -119,6 +119,9 @@ namespace VGC
             var target = panelRoot ?? _root;
             if (tokens != null) target.styleSheets.Add(tokens);
             if (theme != null) target.styleSheets.Add(theme);
+            // Controls last: its rules replace the generic Unity control styling Theme.uss
+            // still applies to the HUD, which moves to these controls next.
+            if (controls != null) target.styleSheets.Add(controls);
             _root.style.position = Position.Absolute;
             _root.style.left = _root.style.top = _root.style.right = _root.style.bottom = 0;
             _root.pickingMode = PickingMode.Ignore;
@@ -549,7 +552,7 @@ namespace VGC
         {
             var s = _app.Settings.Data;
             Section(p, "CAPTURE DEVICE", true);
-            _videoDevice = Dropdown(p, "Device", new List<string>(), 0, i =>
+            _videoDevice = VgcDropdown.Create(p, "Device", new List<string>(), 0, i =>
             {
                 if (i == 0) _app.Capture.SelectDevice("");
                 else if (i - 1 < _app.Capture.DeviceNames.Length) _app.Capture.SelectDevice(_app.Capture.DeviceNames[i - 1]);
@@ -558,7 +561,7 @@ namespace VGC
             _videoInfo = Info(p, "");
 
             Section(p, "FORMAT");
-            _videoResolution = Dropdown(p, "Resolution", new List<string>(), 0, i =>
+            _videoResolution = VgcDropdown.Create(p, "Resolution", new List<string>(), 0, i =>
             {
                 if (i < Resolutions.Length) _app.Capture.SetFormat(Resolutions[i].w, Resolutions[i].h);
             });
@@ -569,22 +572,22 @@ namespace VGC
                 fpsLabels.Add(FpsChoices[i] + " fps");
                 if (FpsChoices[i] == s.captureFps) fpsIndex = i;
             }
-            _videoFps = Dropdown(p, "Frame rate", fpsLabels, fpsIndex, i => _app.Capture.SetFps(FpsChoices[i]));
+            _videoFps = VgcDropdown.Create(p, "Frame rate", fpsLabels, fpsIndex, i => _app.Capture.SetFps(FpsChoices[i]));
             Info(p, "The card picks the closest format it supports; the line under Device shows what it actually delivers.");
             RefreshResolutionChoices();
 
             Section(p, "SCALING");
-            Dropdown(p, "Aspect ratio", new List<string> { "Auto (from source)", "16:9", "4:3" }, s.aspectMode, i =>
+            VgcDropdown.Create(p, "Aspect ratio", new List<string> { "Auto (from source)", "16:9", "4:3" }, s.aspectMode, i =>
             {
                 _app.Settings.Data.aspectMode = i;
                 _app.Settings.MarkDirty();
             });
-            Dropdown(p, "Scaling", new List<string> { "Fit (letterbox)", "Fill (crop)", "Stretch", "Integer (pixel-perfect)" }, s.scaleMode, i =>
+            VgcDropdown.Create(p, "Scaling", new List<string> { "Fit (letterbox)", "Fill (crop)", "Stretch", "Integer (pixel-perfect)" }, s.scaleMode, i =>
             {
                 _app.Settings.Data.scaleMode = i;
                 _app.Settings.MarkDirty();
             });
-            Dropdown(p, "Filtering", new List<string> { "Smooth (bilinear)", "Sharp (nearest, for retro)" }, s.filterMode, i =>
+            VgcDropdown.Create(p, "Filtering", new List<string> { "Smooth (bilinear)", "Sharp (nearest, for retro)" }, s.filterMode, i =>
             {
                 _app.Settings.Data.filterMode = i;
                 _app.Settings.MarkDirty();
@@ -606,8 +609,7 @@ namespace VGC
                 labels.Add($"{s.captureWidth} × {s.captureHeight} (custom)");
                 index = labels.Count - 1;
             }
-            _videoResolution.choices = labels;
-            _videoResolution.SetValueWithoutNotify(labels[index]);
+            _videoResolution.SetChoices(labels, index);
         }
 
         void OnVideoDevicesChanged()
@@ -621,8 +623,7 @@ namespace VGC
                 names.Add(current + " (disconnected)");
                 idx = names.Count - 1;
             }
-            _videoDevice.choices = names;
-            _videoDevice.SetValueWithoutNotify(names[idx]);
+            _videoDevice.SetChoices(names, idx);
 
             var welcome = new List<string> { "Choose…" };
             welcome.AddRange(_app.Capture.DeviceNames);
@@ -653,7 +654,7 @@ namespace VGC
         {
             var s = _app.Settings.Data;
             Section(p, "COLOR RANGE", true);
-            _range = Dropdown(p, "Range conversion", new List<string>
+            _range = VgcDropdown.Create(p, "Range conversion", new List<string>
             {
                 "Off (pass-through)",
                 "Limited → Full (fixes a washed-out, grey picture)",
@@ -666,9 +667,9 @@ namespace VGC
             Info(p, "If blacks look grey, your console outputs limited range: pick \"Limited → Full\" (or set the console to Full/RGB).");
 
             Section(p, "ADJUSTMENTS");
-            _brightness = SliderRow(p, "Brightness", -1f, 1f, s.brightness, 0f, "0.00", v => { _app.Settings.Data.brightness = v; _app.Settings.MarkDirty(); });
-            _contrast = SliderRow(p, "Contrast", 0f, 2f, s.contrast, 1f, "0.00", v => { _app.Settings.Data.contrast = v; _app.Settings.MarkDirty(); });
-            _saturation = SliderRow(p, "Saturation", 0f, 2f, s.saturation, 1f, "0.00", v => { _app.Settings.Data.saturation = v; _app.Settings.MarkDirty(); });
+            _brightness = VgcSlider.Create(p, "Brightness", -1f, 1f, s.brightness, 0f, "0.00", v => { _app.Settings.Data.brightness = v; _app.Settings.MarkDirty(); });
+            _contrast = VgcSlider.Create(p, "Contrast", 0f, 2f, s.contrast, 1f, "0.00", v => { _app.Settings.Data.contrast = v; _app.Settings.MarkDirty(); });
+            _saturation = VgcSlider.Create(p, "Saturation", 0f, 2f, s.saturation, 1f, "0.00", v => { _app.Settings.Data.saturation = v; _app.Settings.MarkDirty(); });
 
             var row = new VisualElement();
             row.AddToClassList("row");
@@ -693,26 +694,26 @@ namespace VGC
         {
             var s = _app.Settings.Data;
             Section(p, "DEVICES", true);
-            _audioInput = Dropdown(p, "Input (your capture card's audio)", new List<string>(), 0, i =>
+            _audioInput = VgcDropdown.Create(p, "Input (your capture card's audio)", new List<string>(), 0, i =>
             {
                 if (i == 0) _app.Audio.SelectInput(null);
                 else if (i - 1 < _app.Audio.Inputs.Count) _app.Audio.SelectInput(_app.Audio.Inputs[i - 1]);
             });
-            _audioOutput = Dropdown(p, "Output", new List<string>(), 0, i =>
+            _audioOutput = VgcDropdown.Create(p, "Output", new List<string>(), 0, i =>
                 _app.Audio.SelectOutput(i <= 0 || i - 1 >= _app.Audio.Outputs.Count ? (AudioDevice?)null : _app.Audio.Outputs[i - 1]));
             _audioInfo = Info(p, "");
 
             Section(p, "LEVEL");
-            _audioVolume = SliderRow(p, "Volume %", 0f, 100f, _app.Audio.EffectiveVolume * 100f, 100f, "0", v => _app.Audio.SetVolume(v / 100f));
+            _audioVolume = VgcSlider.Create(p, "Volume %", 0f, 100f, _app.Audio.EffectiveVolume * 100f, 100f, "0", v => _app.Audio.SetVolume(v / 100f));
 
             Section(p, "LATENCY");
-            _latency = SliderRow(p, "Audio delay (ms)", AudioPassthrough.MinLatencyMs, AudioPassthrough.MaxLatencyMs, s.latencyMs, 60f, "0", v =>
+            _latency = VgcSlider.Create(p, "Audio delay (ms)", AudioPassthrough.MinLatencyMs, AudioPassthrough.MaxLatencyMs, s.latencyMs, 60f, "0", v =>
             {
                 _pendingLatency = v;
                 _pendingLatencyAt = Time.unscaledTime;
             });
             Info(p, "Lower = less delay, but too low can crackle. 40–80 ms works for most cards. Changes apply instantly.");
-            _buffer = SliderRow(p, "Ring buffer (s)", 0.5f, 5f, s.bufferSeconds, 1f, "0.0", v =>
+            _buffer = VgcSlider.Create(p, "Ring buffer (s)", 0.5f, 5f, s.bufferSeconds, 1f, "0.0", v =>
             {
                 _pendingBuffer = v;
                 _pendingBufferAt = Time.unscaledTime;
@@ -730,10 +731,10 @@ namespace VGC
             p.Add(row);
 
             Section(p, "ADVANCED");
-            var autoRestart = new Toggle("Restart audio periodically") { value = s.autoRestartAudio };
+            var autoRestart = new VgcToggle("Restart audio periodically") { value = s.autoRestartAudio };
             autoRestart.RegisterValueChangedCallback(e => _app.Audio.SetAutoRestart(e.newValue, _app.Settings.Data.autoRestartMinutes));
             p.Add(autoRestart);
-            SliderRow(p, "Every (minutes)", 1f, 120f, s.autoRestartMinutes, 30f, "0", v => _app.Audio.SetAutoRestart(_app.Settings.Data.autoRestartAudio, v));
+            VgcSlider.Create(p, "Every (minutes)", 1f, 120f, s.autoRestartMinutes, 30f, "0", v => _app.Audio.SetAutoRestart(_app.Settings.Data.autoRestartAudio, v));
             Info(p, "Only needed for devices whose clock drifts badly. Drift is corrected continuously anyway.");
         }
 
@@ -750,14 +751,12 @@ namespace VGC
                 inputs.Add(s.audioInput + " (disconnected)");
                 inIdx = inputs.Count - 1;
             }
-            _audioInput.choices = inputs;
-            _audioInput.SetValueWithoutNotify(inputs[inIdx]);
+            _audioInput.SetChoices(inputs, inIdx);
 
             var outputs = new List<string> { "System default" };
             foreach (var d in au.Outputs) outputs.Add(d.Name);
             int outIdx = au.SelectedOutputPosition + 1;
-            _audioOutput.choices = outputs;
-            _audioOutput.SetValueWithoutNotify(outputs[outIdx]);
+            _audioOutput.SetChoices(outputs, outIdx);
 
             var welcome = new List<string> { "None" };
             foreach (var d in au.Inputs) welcome.Add(d.Name);
@@ -798,20 +797,20 @@ namespace VGC
         {
             var s = _app.Settings.Data;
             Section(p, "PERFORMANCE", true);
-            Dropdown(p, "Presentation", new List<string> { "Low latency (recommended)", "Smooth (V-Sync)" }, s.presentationMode,
+            VgcDropdown.Create(p, "Presentation", new List<string> { "Low latency (recommended)", "Smooth (V-Sync)" }, s.presentationMode,
                 i => _app.Display.SetPresentationMode((PresentationMode)i));
             Info(p, "Low latency shows each frame the moment it arrives. Use Smooth if you see tearing.");
 
             Section(p, "WINDOW");
-            _fullscreenToggle = new Toggle("Fullscreen") { value = Screen.fullScreen };
+            _fullscreenToggle = new VgcToggle("Fullscreen") { value = Screen.fullScreen };
             _fullscreenToggle.RegisterValueChangedCallback(e => _app.Display.ApplyFullscreen(e.newValue));
             p.Add(_fullscreenToggle);
-            SliderRow(p, "Hide controls after (s)", 1f, 10f, s.autoHideSeconds, 2.5f, "0.0", v =>
+            VgcSlider.Create(p, "Hide controls after (s)", 1f, 10f, s.autoHideSeconds, 2.5f, "0.0", v =>
             {
                 _app.Settings.Data.autoHideSeconds = v;
                 _app.Settings.MarkDirty();
             });
-            _statsToggle = new Toggle("Show performance stats (F3)") { value = s.showStats };
+            _statsToggle = new VgcToggle("Show performance stats (F3)") { value = s.showStats };
             _statsToggle.RegisterValueChangedCallback(e =>
             {
                 _app.Settings.Data.showStats = e.newValue;
@@ -854,7 +853,7 @@ namespace VGC
             Info(p, $"Version {Application.version} · Unity {Application.unityVersion} · {SystemInfo.graphicsDeviceType}");
 
             Section(p, "UPDATES");
-            var auto = new Toggle("Check for updates on start") { value = s.checkForUpdates };
+            var auto = new VgcToggle("Check for updates on start") { value = s.checkForUpdates };
             auto.RegisterValueChangedCallback(e =>
             {
                 _app.Settings.Data.checkForUpdates = e.newValue;
@@ -923,55 +922,6 @@ namespace VGC
             label.EnableInClassList("ok", cls == "ok");
             label.EnableInClassList("warn", cls == "warn");
             label.EnableInClassList("err", cls == "err");
-        }
-
-        static DropdownField Dropdown(VisualElement parent, string label, List<string> choices, int index, Action<int> onChange)
-        {
-            var d = new DropdownField(label) { choices = choices };
-            if (choices.Count > 0) d.SetValueWithoutNotify(choices[Mathf.Clamp(index, 0, choices.Count - 1)]);
-            d.AddToClassList("field");
-            d.RegisterValueChangedCallback(_ =>
-            {
-                if (d.index >= 0) onChange(d.index);
-            });
-            parent.Add(d);
-            return d;
-        }
-
-        /// <summary>Slider + numeric text box + reset button, kept in sync.</summary>
-        static Slider SliderRow(VisualElement parent, string label, float min, float max, float value, float resetValue, string format, Action<float> onChange)
-        {
-            var row = new VisualElement();
-            row.AddToClassList("slider-row");
-
-            var slider = new Slider(label, min, max) { value = Mathf.Clamp(value, min, max) };
-            slider.AddToClassList("field");
-            var num = new TextField { isDelayed = true, value = slider.value.ToString(format, CultureInfo.InvariantCulture) };
-            num.AddToClassList("num");
-            var reset = new Button { tooltip = "Reset" };
-            reset.AddToClassList("icon-btn");
-            reset.AddToClassList("icon-resync");
-
-            slider.RegisterValueChangedCallback(e =>
-            {
-                num.SetValueWithoutNotify(e.newValue.ToString(format, CultureInfo.InvariantCulture));
-                onChange(e.newValue);
-            });
-            num.RegisterValueChangedCallback(e =>
-            {
-                string t = (e.newValue ?? "").Replace(',', '.').Trim();
-                if (float.TryParse(t, NumberStyles.Float, CultureInfo.InvariantCulture, out float v))
-                    slider.value = Mathf.Clamp(v, min, max);
-                else
-                    num.SetValueWithoutNotify(slider.value.ToString(format, CultureInfo.InvariantCulture));
-            });
-            reset.clicked += () => slider.value = resetValue;
-
-            row.Add(slider);
-            row.Add(num);
-            row.Add(reset);
-            parent.Add(row);
-            return slider;
         }
 
         static void SetVisible(VisualElement e, bool visible) => e.EnableInClassList("hidden", !visible);

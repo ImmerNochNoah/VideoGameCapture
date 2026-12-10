@@ -98,17 +98,13 @@ namespace VGC.EditorTools
 
             // Every url() the stylesheets reference, resolved as an asset.
             int images = 0;
-            foreach (string sheet in new[] { "Assets/VGC/Resources/VGC/UI/Tokens.uss",
-                                             "Assets/VGC/Resources/VGC/UI/Theme.uss" })
+            // Every sheet in the folder, so a new stylesheet cannot be added without
+            // its references being checked.
+            string[] sheets = System.IO.Directory.GetFiles("Assets/VGC/Resources/VGC/UI", "*.uss");
+            System.Array.Sort(sheets);
+            foreach (string sheet in sheets)
             {
-                string text = System.IO.File.Exists(sheet) ? System.IO.File.ReadAllText(sheet) : null;
-                if (text == null)
-                {
-                    Debug.LogError($"[VGC] Stylesheet missing: {sheet}");
-                    problems++;
-                    continue;
-                }
-
+                string text = System.IO.File.ReadAllText(sheet);
                 foreach (var m in System.Text.RegularExpressions.Regex.Matches(text, @"url\(""([^""]+)""\)"))
                 {
                     string raw = ((System.Text.RegularExpressions.Match)m).Groups[1].Value;
@@ -131,7 +127,8 @@ namespace VGC.EditorTools
             }
 
             Debug.Log($"[VGC] UI asset validation passed: {Faces.Length} font assets, " +
-                      $"{images} stylesheet url() references resolved, panel is " +
+                      $"{images} url() references across {sheets.Length} stylesheets " +
+                      $"resolved, panel is " +
                       $"{panel.scaleMode} with text settings set");
         }
 

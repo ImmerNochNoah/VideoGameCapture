@@ -1,0 +1,249 @@
+/* ------------------------------------------------------------------
+   VideoGameCapture controls.
+
+   Styling for the control classes in Assets/VGC/UI/Controls. Every
+   value comes from Tokens.uss; there are no literal colours here.
+
+   Unity's own element classes (unity-toggle__checkmark,
+   unity-base-slider__tracker, unity-base-popup-field__arrow) are
+   restyled rather than replaced, so the engine keeps driving input,
+   focus and the dropdown popup.
+
+   USS has no outline property, so focus is shown by changing
+   border-color to --focus on :focus. Every interactive control here
+   has a visible focus state; the interface previously had none.
+   ------------------------------------------------------------------ */
+
+/* ---------------------------------------------------------------- icons
+   One class per file in Assets/VGC/UI/Icons, named vgc-i-<file>.
+   IconButton builds the class name from its icon attribute, so the
+   paths stay here and VGC/Validate UI Assets checks every one. */
+
+.vgc-i-camera { background-image: url("/Assets/VGC/UI/Icons/camera.png"); }
+.vgc-i-check { background-image: url("/Assets/VGC/UI/Icons/check.png"); }
+.vgc-i-chevron-down { background-image: url("/Assets/VGC/UI/Icons/chevron-down.png"); }
+.vgc-i-chevron-left { background-image: url("/Assets/VGC/UI/Icons/chevron-left.png"); }
+.vgc-i-chevron-right { background-image: url("/Assets/VGC/UI/Icons/chevron-right.png"); }
+.vgc-i-circle-exclamation-point { background-image: url("/Assets/VGC/UI/Icons/circle-exclamation-point.png"); }
+.vgc-i-contrast { background-image: url("/Assets/VGC/UI/Icons/contrast.png"); }
+.vgc-i-download { background-image: url("/Assets/VGC/UI/Icons/download.png"); }
+.vgc-i-external-link { background-image: url("/Assets/VGC/UI/Icons/external-link.png"); }
+.vgc-i-eye { background-image: url("/Assets/VGC/UI/Icons/eye.png"); }
+.vgc-i-folder-open { background-image: url("/Assets/VGC/UI/Icons/folder-open.png"); }
+.vgc-i-gamepad-2 { background-image: url("/Assets/VGC/UI/Icons/gamepad-2.png"); }
+.vgc-i-gauge { background-image: url("/Assets/VGC/UI/Icons/gauge.png"); }
+.vgc-i-image { background-image: url("/Assets/VGC/UI/Icons/image.png"); }
+.vgc-i-info { background-image: url("/Assets/VGC/UI/Icons/info.png"); }
+.vgc-i-keyboard { background-image: url("/Assets/VGC/UI/Icons/keyboard.png"); }
+.vgc-i-loader-circle { background-image: url("/Assets/VGC/UI/Icons/loader-circle.png"); }
+.vgc-i-maximize { background-image: url("/Assets/VGC/UI/Icons/maximize.png"); }
+.vgc-i-minimize { background-image: url("/Assets/VGC/UI/Icons/minimize.png"); }
+.vgc-i-monitor { background-image: url("/Assets/VGC/UI/Icons/monitor.png"); }
+.vgc-i-refresh-cw { background-image: url("/Assets/VGC/UI/Icons/refresh-cw.png"); }
+.vgc-i-settings { background-image: url("/Assets/VGC/UI/Icons/settings.png"); }
+.vgc-i-sliders-horizontal { background-image: url("/Assets/VGC/UI/Icons/sliders-horizontal.png"); }
+.vgc-i-sun { background-image: url("/Assets/VGC/UI/Icons/sun.png"); }
+.vgc-i-triangle-exclamation-point { background-image: url("/Assets/VGC/UI/Icons/triangle-exclamation-point.png"); }
+.vgc-i-unplug { background-image: url("/Assets/VGC/UI/Icons/unplug.png"); }
+.vgc-i-volume-1 { background-image: url("/Assets/VGC/UI/Icons/volume-1.png"); }
+.vgc-i-volume-2 { background-image: url("/Assets/VGC/UI/Icons/volume-2.png"); }
+.vgc-i-volume-x { background-image: url("/Assets/VGC/UI/Icons/volume-x.png"); }
+.vgc-i-wifi-off { background-image: url("/Assets/VGC/UI/Icons/wifi-off.png"); }
+.vgc-i-x { background-image: url("/Assets/VGC/UI/Icons/x.png"); }
+
+/* ---------------------------------------------------------------- icon button
+   The border is always 2px and transparent, so showing the focus ring
+   changes a colour and never the size: a ring that appears by growing
+   the border nudges every sibling in the row. */
+
+.vgc-icon-button {
+    width: 36px;
+    height: 36px;
+    margin: 0;
+    padding: 0;
+    border-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+    border-radius: var(--r-md);
+    background-color: rgba(0, 0, 0, 0);
+    background-size: 20px 20px;
+    -unity-background-image-tint-color: var(--text-2);
+    transition-property: background-color, -unity-background-image-tint-color, scale;
+    transition-duration: var(--dur-fast);
+}
+
+.vgc-icon-button:hover {
+    background-color: var(--surface-3);
+    -unity-background-image-tint-color: var(--text-1);
+}
+
+.vgc-icon-button:active { scale: 0.92 0.92; }
+.vgc-icon-button:focus { border-color: var(--focus); }
+.vgc-icon-button:disabled { opacity: 0.4; }
+
+/* Latched state, such as the stats overlay being on. */
+.vgc-icon-button.is-active {
+    background-color: var(--brand-tint);
+    -unity-background-image-tint-color: var(--brand-400);
+}
+
+.vgc-icon-button.is-large { width: 40px; height: 40px; background-size: 24px 24px; }
+.vgc-icon-button.is-small { width: 28px; height: 28px; background-size: 16px 16px; }
+
+/* ---------------------------------------------------------------- toggle
+   Unity's checkmark element becomes the track; the thumb is a child of
+   it, positioned absolutely and moved with translate so turning a
+   switch on costs no layout. */
+
+.vgc-toggle {
+    margin: var(--s2) 0;
+    flex-direction: row;
+    align-items: center;
+}
+
+.vgc-toggle > .unity-base-field__label {
+    flex-grow: 1;
+    min-width: 0;
+    margin-right: var(--s3);
+    color: var(--text-1);
+    font-size: var(--t-body);
+}
+
+/* Unity grows both the label and the input, so each track sat just right of its
+   own label and two switches in a column did not line up. Unlike most of UI
+   Toolkit this input is a row, so justify-content is what moves the track to the
+   right edge: align-items only moved it on the cross axis, and pinning the input
+   to its content collapsed it and the switches vanished. */
+.vgc-toggle .unity-base-field__input {
+    flex-grow: 1;
+    justify-content: flex-end;
+}
+
+.vgc-toggle__track {
+    width: 40px;
+    height: 22px;
+    flex-shrink: 0;
+    border-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+    border-radius: var(--r-pill);
+    background-color: var(--surface-4);
+    background-image: none;
+    transition-property: background-color;
+    transition-duration: var(--dur);
+}
+
+.vgc-toggle__thumb {
+    position: absolute;
+    left: 2px;
+    top: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: var(--r-pill);
+    background-color: var(--text-1);
+    transition-property: translate, background-color;
+    transition-duration: var(--dur);
+}
+
+/* Track is 40 wide with a 2px border and 2px inset, so the 14px thumb
+   travels 40 - 2 - 2 - 4 - 14 = 18px. */
+.vgc-toggle.unity-toggle--checked .vgc-toggle__track { background-color: var(--brand-500); }
+.vgc-toggle.unity-toggle--checked .vgc-toggle__thumb {
+    translate: 18px 0;
+    background-color: var(--text-on-brand);
+}
+
+.vgc-toggle:focus .vgc-toggle__track { border-color: var(--focus); }
+.vgc-toggle:disabled { opacity: 0.4; }
+
+/* ---------------------------------------------------------------- slider */
+
+.vgc-slider { margin: var(--s2) 0; }
+
+.vgc-slider > .unity-base-field__label {
+    min-width: 0;
+    margin-bottom: var(--s1);
+    color: var(--text-2);
+    font-size: var(--t-small);
+}
+
+.vgc-slider .unity-base-slider__tracker {
+    height: 4px;
+    margin-top: -2px;
+    border-width: 0;
+    border-radius: 2px;
+    background-color: var(--surface-4);
+    overflow: hidden;
+}
+
+/* Width is set from the value in VgcSlider; percentage means no layout maths. */
+.vgc-slider__fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    border-radius: 2px;
+    background-color: var(--brand-500);
+}
+
+.vgc-slider .unity-base-slider__dragger {
+    width: 14px;
+    height: 14px;
+    margin-top: -7px;
+    border-width: 2px;
+    border-color: var(--surface-1);
+    border-radius: var(--r-pill);
+    background-color: var(--text-1);
+    transition-property: scale, background-color;
+    transition-duration: var(--dur-fast);
+}
+
+.vgc-slider .unity-base-slider__dragger:hover { scale: 1.15 1.15; }
+.vgc-slider:focus .unity-base-slider__dragger { border-color: var(--focus); }
+.vgc-slider .unity-base-slider__dragger-border { display: none; }
+.vgc-slider:disabled { opacity: 0.4; }
+
+/* Slider, typed value and reset on one line. */
+.vgc-slider-row { flex-direction: row; align-items: flex-end; }
+.vgc-slider-row > .vgc-slider { flex-grow: 1; margin-right: var(--s3); }
+.vgc-slider-row > .vgc-slider-row__value { width: 74px; margin: 0 var(--s2) 0 0; }
+.vgc-slider-row > .vgc-slider-row__reset { margin-bottom: 0; }
+
+/* ---------------------------------------------------------------- dropdown and text input */
+
+.vgc-dropdown { margin: var(--s3) 0; flex-direction: column; }
+
+.vgc-dropdown > .unity-base-field__label {
+    min-width: 0;
+    margin-bottom: var(--s1);
+    color: var(--text-2);
+    font-size: var(--t-small);
+}
+
+.vgc-dropdown .unity-base-popup-field__input,
+.vgc-slider-row__value .unity-base-text-field__input {
+    min-height: 34px;
+    padding: 0 var(--s3);
+    border-width: 1px;
+    border-color: var(--hairline);
+    border-radius: var(--r-sm);
+    background-color: var(--surface-input);
+    color: var(--text-1);
+    font-size: var(--t-body);
+    transition-property: border-color, background-color;
+    transition-duration: var(--dur-fast);
+}
+
+.vgc-dropdown .unity-base-popup-field__input:hover { border-color: var(--hairline-strong); }
+.vgc-dropdown:focus .unity-base-popup-field__input,
+.vgc-slider-row__value .unity-base-text-field__input:focus { border-color: var(--focus); }
+.vgc-dropdown .unity-base-popup-field__text { color: var(--text-1); }
+
+/* Unity ships a baked arrow texture here; use the Lucide chevron instead. */
+.vgc-dropdown__arrow {
+    width: 16px;
+    height: 16px;
+    background-image: url("/Assets/VGC/UI/Icons/chevron-down.png");
+    background-size: 16px 16px;
+    -unity-background-image-tint-color: var(--text-2);
+}
+
+.vgc-dropdown:disabled { opacity: 0.4; }
