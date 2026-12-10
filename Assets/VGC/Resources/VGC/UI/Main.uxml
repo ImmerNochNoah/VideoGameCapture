@@ -4,14 +4,6 @@
         <!-- Clicks on the video itself: double-click toggles fullscreen, single click closes the drawer. -->
         <ui:VisualElement name="hit" class="hit-layer" />
 
-        <!-- Centered state message (no device, no signal, error) -->
-        <ui:VisualElement name="message" class="message hidden" picking-mode="Ignore">
-            <ui:VisualElement name="message-icon" class="message-icon" picking-mode="Ignore" />
-            <ui:Label name="message-title" class="message-title" picking-mode="Ignore" />
-            <ui:Label name="message-detail" class="message-detail" picking-mode="Ignore" />
-            <ui:Button name="message-action" class="btn btn-primary hidden" />
-        </ui:VisualElement>
-
         <!-- First run -->
         <ui:VisualElement name="welcome" class="welcome hidden">
             <ui:VisualElement class="card welcome-card">
@@ -24,18 +16,6 @@
                 <ui:Label text="You can change everything later in Settings (Esc)." class="hint" />
             </ui:VisualElement>
         </ui:VisualElement>
-
-        <!-- Update banner -->
-        <ui:VisualElement name="banner" class="banner hidden">
-            <ui:VisualElement class="banner-icon" />
-            <ui:Label name="banner-text" class="banner-text" />
-            <ui:Button name="banner-view" text="Download" class="btn btn-primary btn-small" />
-            <ui:Button name="banner-skip" text="Skip this version" class="btn btn-ghost btn-small" />
-            <ui:Button name="banner-close" class="icon-btn icon-close btn-small-icon" />
-        </ui:VisualElement>
-
-        <!-- Toasts -->
-        <ui:VisualElement name="toasts" class="toasts" picking-mode="Ignore" />
 
         <!-- Settings drawer -->
         <ui:VisualElement name="drawer" class="drawer">

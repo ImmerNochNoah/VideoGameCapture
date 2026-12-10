@@ -23,13 +23,14 @@ namespace VGC
 
         VgcApp _app;
         UIDocument _doc;
-        VisualElement _root, _hit, _message, _messageIcon, _welcome, _banner, _drawer, _toasts;
+        VisualElement _root, _hit, _welcome, _drawer;
+        MessageOverlay _message;
+        UpdateBanner _banner;
+        ToastHost _toasts;
         Dock _dock;
         StatusPill _statusPill;
         StatsOverlay _statsOverlay;
         VolumeOsd _volumeOsd;
-        Label _messageTitle, _messageDetail, _bannerText;
-        Button _messageAction;
         DropdownField _welcomeVideo, _welcomeAudio;
         ScrollView _pages;
 
@@ -45,7 +46,6 @@ namespace VGC
         VgcToggle _fullscreenToggle, _statsToggle;
 
         bool _drawerOpen;
-        Action _messageActionHandler;
         float _osdHideAt = -1f;
         float _nextSlowTick;
         string _lastFormatText = "";
@@ -156,17 +156,11 @@ namespace VGC
             var r = _root.Q("root");
             _root = r ?? _root;
             _hit = _root.Q("hit");
-            _message = _root.Q("message");
-            _messageIcon = _root.Q("message-icon");
-            _messageTitle = _root.Q<Label>("message-title");
-            _messageDetail = _root.Q<Label>("message-detail");
-            _messageAction = _root.Q<Button>("message-action");
+
             _welcome = _root.Q("welcome");
             _welcomeVideo = _root.Q<DropdownField>("welcome-video");
             _welcomeAudio = _root.Q<DropdownField>("welcome-audio");
-            _banner = _root.Q("banner");
-            _bannerText = _root.Q<Label>("banner-text");
-            _toasts = _root.Q("toasts");
+
             _drawer = _root.Q("drawer");
             _pages = _root.Q<ScrollView>("pages");
 
@@ -174,6 +168,15 @@ namespace VGC
             // "chrome" opts them into the idle fade that Theme.uss drives.
             _dock = new Dock();
             _root.Add(_dock);
+
+            _message = new MessageOverlay();
+            _root.Add(_message);
+
+            _banner = new UpdateBanner();
+            _root.Add(_banner);
+
+            _toasts = new ToastHost();
+            _root.Add(_toasts);
 
             _statusPill = new StatusPill();
             _statusPill.AddToClassList("chrome");
@@ -194,8 +197,6 @@ namespace VGC
                 if (e.clickCount == 2) _app.Display.ToggleFullscreen();
                 else if (_drawerOpen) SetDrawerOpen(false);
             });
-
-            _messageAction.clicked += () => _messageActionHandler?.Invoke();
 
             // Dock
             _dock.MuteClicked += () => _app.Audio.ToggleMute();
@@ -224,13 +225,13 @@ namespace VGC
             };
 
             // Update banner
-            _root.Q<Button>("banner-view").clicked += () => Application.OpenURL(_app.Updates.ReleaseUrl ?? VgcApp.GitHubUrl);
-            _root.Q<Button>("banner-skip").clicked += () =>
+            _banner.ViewClicked += () => Application.OpenURL(_app.Updates.ReleaseUrl ?? VgcApp.GitHubUrl);
+            _banner.SkipClicked += () =>
             {
                 _app.Updates.SkipLatest();
-                SetVisible(_banner, false);
+                _banner.Hide();
             };
-            _root.Q<Button>("banner-close").clicked += () => SetVisible(_banner, false);
+            _banner.CloseClicked += _banner.Hide;
         }
 
         // ================================================================ public API (hotkeys)
@@ -345,41 +346,29 @@ namespace VGC
             switch (cap.State)
             {
                 case CaptureState.Live:
-                    SetVisible(_message, false);
+                    _message.Hide();
                     break;
                 case CaptureState.Idle:
-                    ShowMessage(welcomeShown ? null : "icon-gamepad", "No capture device selected",
+                    _message.Show(welcomeShown ? null : "gamepad-2", "No capture device selected",
                         "Choose your capture card to start.", "Choose device", () => OpenDrawer(0));
-                    if (welcomeShown) SetVisible(_message, false);
+                    if (welcomeShown) _message.Hide();
                     break;
                 case CaptureState.Opening:
-                    ShowMessage("icon-gamepad", "Connecting…", s.captureDevice, null, null);
+                    _message.Show("gamepad-2", "Connecting…", s.captureDevice, null, null);
                     break;
                 case CaptureState.DeviceMissing:
-                    ShowMessage("icon-warning", "Capture device not found", cap.StatusDetail, "Choose another", () => OpenDrawer(0));
+                    _message.Show("triangle-exclamation-point", "Capture device not found", cap.StatusDetail, "Choose another", () => OpenDrawer(0));
                     break;
                 case CaptureState.NoSignal:
-                    ShowMessage("icon-warning", "No signal", cap.StatusDetail, null, null);
+                    _message.Show("triangle-exclamation-point", "No signal", cap.StatusDetail, null, null);
                     break;
                 case CaptureState.Error:
-                    ShowMessage("icon-warning", "Couldn't start video", cap.StatusDetail, "Try again", () => _app.Capture.RequestReopen());
+                    _message.Show("triangle-exclamation-point", "Couldn't start video", cap.StatusDetail, "Try again", () => _app.Capture.RequestReopen());
                     break;
             }
 
             if (_drawerOpen) RefreshVideoInfo();
             RefreshIdle();
-        }
-
-        void ShowMessage(string iconClass, string title, string detail, string action, Action onAction)
-        {
-            SetVisible(_message, true);
-            _messageIcon.EnableInClassList("icon-gamepad", iconClass == "icon-gamepad");
-            _messageIcon.EnableInClassList("icon-warning", iconClass == "icon-warning");
-            _messageTitle.text = title;
-            _messageDetail.text = detail ?? "";
-            SetVisible(_messageAction, action != null);
-            _messageAction.text = action ?? "";
-            _messageActionHandler = onAction;
         }
 
         void RefreshStatusFormat()
@@ -453,42 +442,12 @@ namespace VGC
 
         void ShowUpdateBanner()
         {
-            _bannerText.text = $"VideoGameCapture v{_app.Updates.LatestVersion} is available.";
-            SetVisible(_banner, true);
+            _banner.Show(_app.Updates.LatestVersion);
         }
 
         // ================================================================ toasts
 
-        void ShowToast(Toast t)
-        {
-            while (_toasts.childCount >= 4) _toasts.RemoveAt(0);
-
-            var el = new VisualElement();
-            el.AddToClassList("toast");
-            switch (t.Kind)
-            {
-                case ToastKind.Success: el.AddToClassList("success"); break;
-                case ToastKind.Warning: el.AddToClassList("warning"); break;
-                case ToastKind.Error: el.AddToClassList("error"); break;
-            }
-            var label = new Label(t.Message);
-            label.AddToClassList("toast-text");
-            el.Add(label);
-            if (t.ActionLabel != null && t.Action != null)
-            {
-                var action = t.Action;
-                var btn = new Button(() => action()) { text = t.ActionLabel };
-                btn.AddToClassList("btn");
-                btn.AddToClassList("btn-small");
-                el.Add(btn);
-            }
-            _toasts.Add(el);
-            el.schedule.Execute(() => el.AddToClassList("shown")).StartingIn(16);
-
-            long life = t.Kind == ToastKind.Error ? 8000 : t.Action != null ? 6000 : 3500;
-            el.schedule.Execute(() => el.RemoveFromClassList("shown")).StartingIn(life);
-            el.schedule.Execute(() => el.RemoveFromHierarchy()).StartingIn(life + 250);
-        }
+        void ShowToast(Toast t) => _toasts.Show(t);
 
         // ================================================================ drawer
 

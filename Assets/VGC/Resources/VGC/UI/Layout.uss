@@ -240,3 +240,115 @@
 
 .vgc-meter__fill.is-hot { background-color: var(--warn); }
 .vgc-meter__fill.is-clip { background-color: var(--err); }
+
+/* ---------------------------------------------------------------- state message */
+
+.vgc-message {
+    position: absolute;
+    left: 0; right: 0; top: 0; bottom: 0;
+    align-items: center;
+    justify-content: center;
+}
+
+.vgc-message__icon {
+    width: 64px;
+    height: 64px;
+    margin-bottom: var(--s5);
+    -unity-background-scale-mode: scale-to-fit;
+    -unity-background-image-tint-color: var(--text-3);
+}
+
+.vgc-message__title {
+    color: var(--text-1);
+    font-size: var(--t-display);
+    -unity-font-definition: url("/Assets/VGC/UI/Fonts/Inter-SemiBold-SDF.asset");
+    -unity-text-align: middle-center;
+}
+
+.vgc-message__detail {
+    margin-top: var(--s2);
+    margin-bottom: var(--s5);
+    max-width: 620px;
+    color: var(--text-2);
+    font-size: var(--t-body);
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
+/* ---------------------------------------------------------------- update banner */
+
+.vgc-banner {
+    position: absolute;
+    top: var(--s5);
+    left: 50%;
+    translate: -50% 0;
+    flex-direction: row;
+    align-items: center;
+    padding: var(--s2) var(--s2) var(--s2) var(--s4);
+    border-width: 1px;
+    border-color: var(--hairline);
+    border-radius: var(--r-lg);
+    background-color: var(--surface-2);
+}
+
+.vgc-banner__icon {
+    width: 18px;
+    height: 18px;
+    margin-right: var(--s3);
+    flex-shrink: 0;
+    -unity-background-scale-mode: scale-to-fit;
+    -unity-background-image-tint-color: var(--brand-400);
+}
+
+.vgc-banner__text {
+    margin-right: var(--s3);
+    color: var(--text-1);
+}
+
+.vgc-banner .btn { margin-left: var(--s2); }
+.vgc-banner__close { margin-left: var(--s2); }
+
+/* ---------------------------------------------------------------- toasts */
+
+.vgc-toasts {
+    position: absolute;
+    right: var(--s5);
+    bottom: var(--s6);
+    width: 380px;
+    align-items: flex-end;
+}
+
+.vgc-toast {
+    flex-direction: row;
+    align-items: center;
+    margin-top: var(--s2);
+    padding: var(--s3) var(--s3) var(--s3) var(--s4);
+    border-left-width: 4px;
+    border-color: var(--brand-500);
+    border-radius: var(--r-lg);
+    background-color: var(--surface-2);
+    opacity: 0;
+    translate: 0 10px;
+    transition-property: opacity, translate;
+    transition-duration: var(--dur);
+    transition-timing-function: ease-out;
+}
+
+.vgc-toast.is-shown { opacity: 1; translate: 0 0; }
+.vgc-toast.is-success { border-color: var(--ok); }
+.vgc-toast.is-warning { border-color: var(--warn); }
+.vgc-toast.is-error { border-color: var(--err); }
+
+.vgc-toast__text {
+    flex-shrink: 1;
+    color: var(--text-1);
+    font-size: var(--t-small);
+    white-space: normal;
+}
+
+/* The label wraps; the button must not, or a two-word action splits. */
+.vgc-toast__action {
+    margin-left: var(--s3);
+    flex-shrink: 0;
+    white-space: nowrap;
+}

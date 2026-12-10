@@ -27,9 +27,6 @@
 /* ---------------------------------------------------------------- icons */
 
 .icon-close { background-image: url("/Assets/VGC/UI/Icons/x.png"); }
-.icon-warning { background-image: url("/Assets/VGC/UI/Icons/triangle-exclamation-point.png"); }
-.icon-gamepad { background-image: url("/Assets/VGC/UI/Icons/gamepad-2.png"); }
-.icon-update { background-image: url("/Assets/VGC/UI/Icons/download.png"); }
 
 /* ---------------------------------------------------------------- buttons */
 
@@ -83,29 +80,6 @@
     padding: 32px;
 }
 
-.message {
-    position: absolute;
-    left: 0; right: 0; top: 0; bottom: 0;
-    align-items: center;
-    justify-content: center;
-}
-.message-icon {
-    width: 64px;
-    height: 64px;
-    margin-bottom: 18px;
-    -unity-background-scale-mode: scale-to-fit;
-    -unity-background-image-tint-color: var(--text-dim);
-}
-.message-title { font-size: 28px; -unity-font-style: bold; -unity-text-align: middle-center; }
-.message-detail {
-    margin-top: 8px;
-    margin-bottom: 20px;
-    max-width: 620px;
-    color: var(--text-dim);
-    font-size: 16px;
-    white-space: normal;
-    -unity-text-align: middle-center;
-}
 
 .welcome {
     position: absolute;
@@ -136,28 +110,6 @@
 
 /* ---------------------------------------------------------------- banner */
 
-.banner {
-    position: absolute;
-    top: 20px;
-    left: 50%;
-    translate: -50% 0;
-    flex-direction: row;
-    align-items: center;
-    padding: 8px 10px 8px 14px;
-    border-radius: var(--radius);
-    background-color: var(--bg-raised);
-    border-width: 1px;
-    border-color: var(--line);
-}
-.banner-icon {
-    width: 18px; height: 18px;
-    margin-right: 10px;
-    background-image: url("/Assets/VGC/UI/Icons/download.png");
-    -unity-background-scale-mode: scale-to-fit;
-    -unity-background-image-tint-color: var(--accent-hover);
-}
-.banner-text { margin-right: 14px; }
-.banner .btn { margin-left: 6px; }
 
 /* ---------------------------------------------------------------- stats */
 
@@ -167,49 +119,9 @@
 
 /* ---------------------------------------------------------------- dock */
 
-.dock {
-    position: absolute;
-    bottom: 24px;
-    left: 50%;
-    translate: -50% 0;
-    flex-direction: row;
-    align-items: center;
-    padding: 6px 8px;
-    border-radius: 14px;
-    background-color: var(--bg);
-    border-width: 1px;
-    border-color: var(--line);
-}
 
 /* ---------------------------------------------------------------- toasts */
 
-.toasts {
-    position: absolute;
-    right: 20px;
-    bottom: 24px;
-    width: 380px;
-    align-items: flex-end;
-}
-.toast {
-    flex-direction: row;
-    align-items: center;
-    margin-top: 8px;
-    padding: 10px 12px 10px 14px;
-    border-radius: var(--radius);
-    background-color: var(--bg-raised);
-    border-left-width: 4px;
-    border-color: var(--accent);
-    opacity: 0;
-    translate: 0 10px;
-    transition-property: opacity, translate;
-    transition-duration: 0.2s;
-}
-.toast.shown { opacity: 1; translate: 0 0; }
-.toast.success { border-color: var(--ok); }
-.toast.warning { border-color: var(--warn); }
-.toast.error { border-color: var(--err); }
-.toast-text { flex-shrink: 1; white-space: normal; font-size: 14px; }
-.toast .btn { margin-left: 10px; }
 
 /* ---------------------------------------------------------------- drawer */
 
