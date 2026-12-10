@@ -23,27 +23,9 @@
 }
 
 /* Elements that fade out when the user is idle */
-.chrome {
-    opacity: 1;
-    transition-property: opacity, translate;
-    transition-duration: 0.25s;
-    transition-timing-function: ease-out;
-}
-.vgc-root.idle .chrome {
-    opacity: 0;
-}
-.vgc-root.idle .dock {
-    translate: -50% 24px;
-}
-
+.vgc-root.idle 
 /* ---------------------------------------------------------------- icons */
 
-.icon-volume { background-image: url("/Assets/VGC/UI/Icons/volume-2.png"); }
-.icon-muted { background-image: url("/Assets/VGC/UI/Icons/volume-x.png"); }
-.icon-screenshot { background-image: url("/Assets/VGC/UI/Icons/camera.png"); }
-.icon-resync { background-image: url("/Assets/VGC/UI/Icons/refresh-cw.png"); }
-.icon-fullscreen { background-image: url("/Assets/VGC/UI/Icons/maximize.png"); }
-.icon-settings { background-image: url("/Assets/VGC/UI/Icons/settings.png"); }
 .icon-close { background-image: url("/Assets/VGC/UI/Icons/x.png"); }
 .icon-warning { background-image: url("/Assets/VGC/UI/Icons/triangle-exclamation-point.png"); }
 .icon-gamepad { background-image: url("/Assets/VGC/UI/Icons/gamepad-2.png"); }
@@ -198,18 +180,6 @@
     border-width: 1px;
     border-color: var(--line);
 }
-.dock-volume { width: 170px; margin: 0 8px 0 4px; }
-.dock-sep { width: 1px; height: 26px; margin: 0 8px; background-color: var(--line); }
-.meter {
-    height: 3px;
-    margin: 0 6px;
-    border-radius: 2px;
-    background-color: rgba(255, 255, 255, 0.06);
-    overflow: hidden;
-}
-.meter-fill { height: 100%; width: 0; background-color: var(--ok); }
-.meter-fill.hot { background-color: var(--warn); }
-.meter-fill.clip { background-color: var(--err); }
 
 /* ---------------------------------------------------------------- toasts */
 
@@ -355,30 +325,7 @@
 .unity-base-dropdown__checkmark { -unity-background-image-tint-color: var(--text); }
 
 /* Sliders */
-.unity-base-slider__tracker {
-    height: 4px;
-    margin-top: -2px;
-    border-width: 0;
-    border-radius: 2px;
-    background-color: var(--bg-hover);
-}
-.unity-base-slider__dragger {
-    width: 16px;
-    height: 16px;
-    margin-top: -8px;
-    border-width: 0;
-    border-radius: 8px;
-    background-color: var(--accent);
-}
-.unity-base-slider__dragger:hover { background-color: var(--accent-hover); }
-.unity-base-slider__dragger-border { display: none; }
-.volume-slider { margin: 0; flex-direction: row; }
-.volume-slider > .unity-base-field__label { display: none; }
 
-.slider-row { flex-direction: row; align-items: flex-end; }
-.slider-row > .unity-slider { flex-grow: 1; margin-right: 10px; }
-.slider-row > .num { width: 74px; margin: 6px 6px 6px 0; }
-.slider-row > .icon-btn { width: 32px; height: 32px; margin-bottom: 8px; background-size: 14px 14px; }
 
 /* Toggles */
 .unity-toggle__checkmark {

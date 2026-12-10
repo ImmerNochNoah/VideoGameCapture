@@ -34,22 +34,6 @@
             <ui:Button name="banner-close" class="icon-btn icon-close btn-small-icon" />
         </ui:VisualElement>
 
-        <!-- Bottom control dock -->
-        <ui:VisualElement name="dock" class="dock chrome">
-            <ui:Button name="dock-mute" class="icon-btn icon-volume" tooltip="Mute (M)" />
-            <ui:VisualElement class="dock-volume">
-                <ui:Slider name="dock-volume" low-value="0" high-value="1" class="volume-slider" />
-                <ui:VisualElement class="meter">
-                    <ui:VisualElement name="dock-meter" class="meter-fill" />
-                </ui:VisualElement>
-            </ui:VisualElement>
-            <ui:VisualElement class="dock-sep" />
-            <ui:Button name="dock-screenshot" class="icon-btn icon-screenshot" tooltip="Screenshot (F9)" />
-            <ui:Button name="dock-resync" class="icon-btn icon-resync" tooltip="Resync audio (Ctrl+R)" />
-            <ui:Button name="dock-fullscreen" class="icon-btn icon-fullscreen" tooltip="Fullscreen (F11)" />
-            <ui:Button name="dock-settings" class="icon-btn icon-settings" tooltip="Settings (Esc)" />
-        </ui:VisualElement>
-
         <!-- Toasts -->
         <ui:VisualElement name="toasts" class="toasts" picking-mode="Ignore" />
 

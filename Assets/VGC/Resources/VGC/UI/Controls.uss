@@ -124,7 +124,8 @@
     flex-shrink: 0;
     border-width: 2px;
     border-color: rgba(0, 0, 0, 0);
-    border-radius: var(--r-pill);
+    /* Half the height: see --r-pill in Tokens.uss. */
+    border-radius: 11px;
     background-color: var(--surface-4);
     background-image: none;
     transition-property: background-color;

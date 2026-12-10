@@ -106,6 +106,10 @@
     --r-md: 10px;
     --r-lg: 14px;
     --r-xl: 18px;
+    /* Only ever a circle. Unity clamps the horizontal and vertical radius
+       components separately (rx to half the width, ry to half the height), so a
+       huge radius on a wide element gives an ellipse rather than the stadium CSS
+       would produce. Wide pills set their radius to half their own height. */
     --r-pill: 999px;
 
     /* --- Motion ---------------------------------------------------------

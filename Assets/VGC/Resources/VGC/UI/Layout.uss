@@ -18,10 +18,12 @@
     top: var(--s5);
     flex-direction: row;
     align-items: center;
-    padding: 7px var(--s4) 7px var(--s3);
+    /* Fixed height so the radius below is exactly half of it. */
+    height: 36px;
+    padding: 0 var(--s4) 0 var(--s3);
     border-width: 1px;
     border-color: var(--hairline);
-    border-radius: var(--r-pill);
+    border-radius: 18px;
     background-color: var(--surface-1);
 }
 
@@ -141,3 +143,100 @@
     -unity-font-definition: url("/Assets/VGC/UI/Fonts/Inter-SemiBold-SDF.asset");
     color: var(--text-1);
 }
+
+/* ---------------------------------------------------------------- idle fade
+   Chrome fades out while the pointer rests and the capture is live.
+   Only opacity and translate animate, so the fade costs no layout. */
+
+.chrome {
+    opacity: 1;
+    transition-property: opacity, translate;
+    transition-duration: var(--dur-slow);
+    transition-timing-function: ease-out;
+}
+
+.vgc-root.idle .chrome { opacity: 0; }
+
+/* The dock is centred with a -50% translate, so the idle state has to
+   restate it or the bar jumps to the right as it slides away. */
+.vgc-root.idle .vgc-dock { translate: -50% 24px; }
+
+/* ---------------------------------------------------------------- dock */
+
+.vgc-dock {
+    position: absolute;
+    bottom: var(--s6);
+    left: 50%;
+    translate: -50% 0;
+    flex-direction: row;
+    align-items: center;
+    padding: var(--s2) var(--s2);
+    border-width: 1px;
+    border-color: var(--hairline);
+    border-radius: var(--r-lg);
+    background-color: var(--surface-1);
+}
+
+.vgc-dock__volume {
+    width: 170px;
+    margin: 0 var(--s2) 0 var(--s1);
+}
+
+/* A hairline, not just a gap: it separates volume from the actions so the
+   bar reads as two groups rather than one run of icons. */
+.vgc-dock__separator {
+    width: 1px;
+    height: 26px;
+    margin: 0 var(--s2);
+    flex-shrink: 0;
+    background-color: var(--hairline);
+}
+
+/* The dock's volume slider is a plain Unity Slider, styled here rather than
+   by a generic rule, so nothing else inherits dock styling by accident. */
+.vgc-dock__slider {
+    margin: 0;
+}
+
+.vgc-dock__slider .unity-base-field__label { display: none; }
+
+.vgc-dock__slider .unity-base-slider__tracker {
+    height: 4px;
+    margin-top: -2px;
+    border-width: 0;
+    border-radius: 2px;
+    background-color: var(--surface-4);
+}
+
+.vgc-dock__slider .unity-base-slider__dragger {
+    width: 13px;
+    height: 13px;
+    margin-top: -7px;
+    border-width: 0;
+    border-radius: var(--r-pill);
+    background-color: var(--brand-400);
+    transition-property: scale;
+    transition-duration: var(--dur-fast);
+}
+
+.vgc-dock__slider .unity-base-slider__dragger:hover { scale: 1.15 1.15; }
+.vgc-dock__slider .unity-base-slider__dragger-border { display: none; }
+
+/* ---------------------------------------------------------------- level meter */
+
+.vgc-meter {
+    height: 3px;
+    margin: var(--s1) 6px 0 6px;
+    border-radius: 2px;
+    background-color: rgba(255, 255, 255, 0.06);
+    overflow: hidden;
+}
+
+.vgc-meter__fill {
+    height: 100%;
+    width: 0;
+    background-color: var(--ok);
+}
+
+.vgc-meter__fill.is-hot { background-color: var(--warn); }
+.vgc-meter__fill.is-clip { background-color: var(--err); }

@@ -23,13 +23,13 @@ namespace VGC
 
         VgcApp _app;
         UIDocument _doc;
-        VisualElement _root, _hit, _message, _messageIcon, _welcome, _banner, _dock, _dockMeter, _drawer, _toasts;
+        VisualElement _root, _hit, _message, _messageIcon, _welcome, _banner, _drawer, _toasts;
+        Dock _dock;
         StatusPill _statusPill;
         StatsOverlay _statsOverlay;
         VolumeOsd _volumeOsd;
         Label _messageTitle, _messageDetail, _bannerText;
-        Button _messageAction, _dockMute;
-        Slider _dockVolume;
+        Button _messageAction;
         DropdownField _welcomeVideo, _welcomeAudio;
         ScrollView _pages;
 
@@ -44,7 +44,7 @@ namespace VGC
         VgcDropdown _range;
         VgcToggle _fullscreenToggle, _statsToggle;
 
-        bool _drawerOpen, _pointerOverDock;
+        bool _drawerOpen;
         Action _messageActionHandler;
         float _osdHideAt = -1f;
         float _nextSlowTick;
@@ -71,7 +71,7 @@ namespace VGC
             app.Audio.DevicesChanged += OnAudioDevicesChanged;
             app.Audio.VolumeChanged += RefreshVolume;
             app.Display.IdleChanged += RefreshIdle;
-            app.Display.KeepAwake = () => _drawerOpen || _pointerOverDock || !_welcome.ClassListContains("hidden");
+            app.Display.KeepAwake = () => _drawerOpen || _dock.PointerOver || !_welcome.ClassListContains("hidden");
             app.Updates.UpdateAvailable += ShowUpdateBanner;
             app.Updates.ManualCheckFinished += msg => SetInfo(_updateInfo, msg, string.IsNullOrEmpty(msg) ? "" : "ok");
             app.ToastRaised += ShowToast;
@@ -166,16 +166,15 @@ namespace VGC
             _welcomeAudio = _root.Q<DropdownField>("welcome-audio");
             _banner = _root.Q("banner");
             _bannerText = _root.Q<Label>("banner-text");
-            _dock = _root.Q("dock");
-            _dockMute = _root.Q<Button>("dock-mute");
-            _dockVolume = _root.Q<Slider>("dock-volume");
-            _dockMeter = _root.Q("dock-meter");
             _toasts = _root.Q("toasts");
             _drawer = _root.Q("drawer");
             _pages = _root.Q<ScrollView>("pages");
 
             // The overlays build themselves rather than being looked up by name.
             // "chrome" opts them into the idle fade that Theme.uss drives.
+            _dock = new Dock();
+            _root.Add(_dock);
+
             _statusPill = new StatusPill();
             _statusPill.AddToClassList("chrome");
             _statsOverlay = new StatsOverlay();
@@ -199,22 +198,17 @@ namespace VGC
             _messageAction.clicked += () => _messageActionHandler?.Invoke();
 
             // Dock
-            _dock.RegisterCallback<PointerEnterEvent>(_ => _pointerOverDock = true);
-            _dock.RegisterCallback<PointerLeaveEvent>(_ => _pointerOverDock = false);
-            _dockMute.clicked += () => _app.Audio.ToggleMute();
-            _dockVolume.RegisterValueChangedCallback(e => _app.Audio.SetVolume(e.newValue));
-            _root.Q<Button>("dock-screenshot").clicked += () => _app.Screenshots.Take();
-            _root.Q<Button>("dock-resync").clicked += () =>
+            _dock.MuteClicked += () => _app.Audio.ToggleMute();
+            _dock.VolumeChanged += v => _app.Audio.SetVolume(v);
+            _dock.ScreenshotClicked += () => _app.Screenshots.Take();
+            _dock.ResyncClicked += () =>
             {
                 _app.Audio.Restart();
                 _app.ShowToast("Audio resynced.");
             };
-            _root.Q<Button>("dock-fullscreen").clicked += () => _app.Display.ToggleFullscreen();
-            _root.Q<Button>("dock-settings").clicked += ToggleDrawer;
+            _dock.FullscreenClicked += () => _app.Display.ToggleFullscreen();
+            _dock.SettingsClicked += ToggleDrawer;
             _root.Q<Button>("drawer-close").clicked += () => SetDrawerOpen(false);
-
-            // Dock controls never keep keyboard focus, so arrow keys stay global volume keys.
-            _dock.Query<VisualElement>().ForEach(e => e.focusable = false);
 
             // Welcome
             _root.Q<Button>("welcome-start").clicked += () =>
@@ -298,14 +292,11 @@ namespace VGC
 
         void Update()
         {
-            if (_app == null || _dockMeter == null) return;
+            if (_app == null || _dock == null) return;
             float now = Time.unscaledTime;
 
-            // Level meter
-            float level = _app.Audio.Level;
-            _dockMeter.style.width = Length.Percent(Mathf.Clamp01(level) * 100f);
-            _dockMeter.EnableInClassList("hot", level > 0.7f && level <= 0.97f);
-            _dockMeter.EnableInClassList("clip", level > 0.97f);
+            // Level meter. Meter skips the write when nothing visible changed.
+            _dock.SetLevel(_app.Audio.Level);
 
             if (_osdHideAt > 0 && now >= _osdHideAt)
             {
@@ -422,12 +413,10 @@ namespace VGC
         {
             var s = _app.Settings.Data;
             float v = _app.Audio.EffectiveVolume;
-            _dockVolume.SetValueWithoutNotify(v);
+            bool muted = s.muted || v <= 0.001f;
+            _dock.SetVolume(v, muted);
+            _volumeOsd.SetLevel(v, muted);
             _audioVolume?.SetValueWithoutNotify(v * 100f);
-            bool muted = v <= 0.001f;
-            _dockMute.EnableInClassList("icon-muted", muted);
-            _dockMute.EnableInClassList("icon-volume", !muted);
-            _volumeOsd.SetLevel(v, muted || s.muted);
         }
 
         void RefreshStats()
