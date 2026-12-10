@@ -269,6 +269,22 @@
     justify-content: center;
 }
 
+/* The words sit on a card, not straight on the video: a stuck frame can be any
+   colour at all, and these are the only instructions on screen when there is no
+   picture. */
+.vgc-message__card {
+    align-items: center;
+    /* Steady enough that Connecting, which is one word, does not come up as a
+       much smaller card than the state before or after it. */
+    min-width: 380px;
+    max-width: 620px;
+    padding: var(--s8);
+    border-width: 1px;
+    border-color: var(--hairline);
+    border-radius: var(--r-xl);
+    background-color: var(--surface-1);
+}
+
 .vgc-message__icon {
     width: 64px;
     height: 64px;
@@ -276,6 +292,15 @@
     -unity-background-scale-mode: scale-to-fit;
     -unity-background-image-tint-color: var(--text-3);
 }
+
+/* The tone the state is drawn in. Only a fault gets a colour: no signal and
+   connecting are ordinary and stay neutral, or everything looks like an error. */
+.vgc-message__card.is-warn .vgc-message__icon { -unity-background-image-tint-color: var(--warn); }
+.vgc-message__card.is-err .vgc-message__icon { -unity-background-image-tint-color: var(--err); }
+.vgc-message__card.is-warn { border-color: var(--warn-tint); }
+.vgc-message__card.is-err { border-color: var(--err-tint); }
+
+.vgc-message__card > .btn { margin-top: var(--s5); }
 
 .vgc-message__title {
     color: var(--text-1);
@@ -286,8 +311,6 @@
 
 .vgc-message__detail {
     margin-top: var(--s2);
-    margin-bottom: var(--s5);
-    max-width: 620px;
     color: var(--text-2);
     font-size: var(--t-body);
     white-space: normal;

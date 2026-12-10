@@ -343,20 +343,22 @@ namespace VGC
                     _message.Hide();
                     break;
                 case CaptureState.Idle:
-                    _message.Show("gamepad-2", "No capture device selected",
+                    _message.Show(cap.State, "No capture device selected",
                         "Choose your capture card to start.", "Choose device", () => OpenSettings(0));
                     break;
                 case CaptureState.Opening:
-                    _message.Show("gamepad-2", "Connecting…", s.captureDevice, null, null);
+                    _message.Show(cap.State, "Connecting…", s.captureDevice, null, null);
                     break;
                 case CaptureState.DeviceMissing:
-                    _message.Show("triangle-exclamation-point", "Capture device not found", cap.StatusDetail, "Choose another", () => OpenSettings(0));
+                    _message.Show(cap.State, "Capture device not found", cap.StatusDetail,
+                        "Choose another", () => OpenSettings(0));
                     break;
                 case CaptureState.NoSignal:
-                    _message.Show("triangle-exclamation-point", "No signal", cap.StatusDetail, null, null);
+                    _message.Show(cap.State, "No signal", cap.StatusDetail, null, null);
                     break;
                 case CaptureState.Error:
-                    _message.Show("triangle-exclamation-point", "Couldn't start video", cap.StatusDetail, "Try again", () => _app.Capture.RequestReopen());
+                    _message.Show(cap.State, "Couldn't start video", cap.StatusDetail,
+                        "Try again", () => _app.Capture.RequestReopen());
                     break;
             }
 
