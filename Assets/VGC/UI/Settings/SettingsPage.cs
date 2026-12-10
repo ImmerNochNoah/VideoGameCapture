@@ -25,6 +25,9 @@ namespace VGC
         {
             App = app;
             Build(root);
+            // USS has no :last-child, so the divider under each card's last row is
+            // dropped here, once the page has finished adding rows.
+            foreach (var g in root.Query<SettingGroup>().ToList()) g.MarkLastRow();
         }
 
         protected abstract void Build(VisualElement root);
@@ -40,14 +43,34 @@ namespace VGC
 
         // ------------------------------------------------------------ building blocks
 
-        protected static void Group(VisualElement parent, string title, bool first = false)
+        /// <summary>Adds a titled card. Rows go into what this returns.</summary>
+        protected static SettingGroup Group(VisualElement parent, string title)
         {
-            var l = new Label(title) { pickingMode = PickingMode.Ignore };
-            l.AddToClassList("section-title");
-            if (first) l.AddToClassList("first");
-            parent.Add(l);
+            var g = new SettingGroup(title);
+            parent.Add(g);
+            return g;
         }
 
+        /// <summary>
+        /// Adds a setting: its name and optional explanation on the left, an empty control
+        /// column on the right for the caller to fill.
+        /// </summary>
+        protected static SettingRow Setting(VisualElement group, string label, string description = null)
+        {
+            var row = new SettingRow(label, description);
+            group.Add(row);
+            return row;
+        }
+
+        /// <summary>A setting whose control needs the full width, such as a slider.</summary>
+        protected static SettingRow WideSetting(VisualElement group, string label, string description = null)
+        {
+            var row = new SettingRow(label, description).Wide();
+            group.Add(row);
+            return row;
+        }
+
+        /// <summary>A note about a whole card, under it rather than inside a row.</summary>
         protected static Label Hint(VisualElement parent, string text)
         {
             var l = new Label(text) { pickingMode = PickingMode.Ignore };

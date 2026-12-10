@@ -182,28 +182,110 @@
 }
 
 .vgc-settings__content .unity-scroll-view__content-container {
-    padding: var(--s5) var(--s6) var(--s8) var(--s6);
+    /* Little top padding: the first group title brings its own. */
+    padding: var(--s1) var(--s6) var(--s8) var(--s6);
 }
 
 .vgc-settings__page { flex-grow: 1; }
 
-/* ---------------------------------------------------------------- page content
-   Group titles, hint lines, button rows and the shortcut table. These
-   still carry the class names the pages have used since the drawer; the
-   page split replaces them with real controls. */
+/* ---------------------------------------------------------------- groups and rows
+   A group is a titled card; a row is one setting, its name and optional
+   explanation on the left and its control in a fixed right column, so
+   every control in a card starts at the same place. */
 
-.section-title {
-    margin: var(--s6) 0 var(--s2) 0;
+/* The gap before a card belongs to its title, not to the card above: a card
+   can be followed by a hint that explains it, and that hint has to sit close
+   to the card rather than halfway to the next heading. */
+.vgc-group { margin-bottom: 0; }
+
+.vgc-group__title {
+    margin: var(--s6) 0 var(--s2) var(--s1);
     -unity-font-definition: url("/Assets/VGC/UI/Fonts/Inter-SemiBold-SDF.asset");
     font-size: var(--t-small);
     color: var(--text-3);
     letter-spacing: 1px;
 }
 
-.section-title.first { margin-top: 0; }
+.vgc-group__body {
+    padding: 0 var(--s4);
+    border-width: 1px;
+    border-color: var(--hairline);
+    border-radius: var(--r-lg);
+    background-color: var(--surface-2);
+}
 
+/* ---------------------------------------------------------------- row */
+
+.vgc-row {
+    flex-direction: row;
+    align-items: center;
+    padding: var(--s3) 0;
+    border-bottom-width: 1px;
+    border-color: var(--hairline);
+}
+
+/* The card draws the edge; the last row must not draw a second one. USS has
+   no :last-child, so SettingGroup.MarkLastRow sets this class instead. */
+.vgc-row.is-last { border-bottom-width: 0; }
+
+.vgc-row__text {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    margin-right: var(--s4);
+}
+
+.vgc-row__label {
+    font-size: var(--t-body);
+    color: var(--text-1);
+    white-space: normal;
+}
+
+.vgc-row__desc {
+    margin-top: 2px;
+    font-size: var(--t-small);
+    color: var(--text-3);
+    white-space: normal;
+}
+
+.vgc-row__control {
+    width: 320px;
+    flex-shrink: 0;
+    align-items: stretch;
+}
+
+/* A slider needs the room: in a 320px column its track is shorter than the
+   number box beside it. The label moves above and the control takes the width. */
+.vgc-row.is-wide { flex-direction: column; align-items: stretch; }
+.vgc-row.is-wide > .vgc-row__text { margin: 0 0 var(--s2) 0; }
+.vgc-row.is-wide > .vgc-row__control { width: auto; }
+
+/* Controls inside a row carry no label of their own and no outer margin:
+   the row supplies both. */
+.vgc-row__control > .vgc-dropdown,
+.vgc-row__control > .vgc-toggle,
+.vgc-row__control > .vgc-slider-row { margin: 0; }
+
+.vgc-row__control > .vgc-dropdown > .unity-base-field__label,
+.vgc-row__control > .vgc-toggle > .unity-base-field__label { display: none; }
+
+.vgc-row__control > .vgc-slider > .unity-base-field__label { display: none; }
+.vgc-row__control > .vgc-slider-row > .vgc-slider > .unity-base-field__label { display: none; }
+
+/* A plain value, for a row that reports rather than sets: version numbers and
+   the like. Monospaced so digits line up down the column. */
+.vgc-row__value {
+    align-self: flex-end;
+    -unity-font-definition: url("/Assets/VGC/UI/Fonts/JetBrainsMono-Regular-SDF.asset");
+    font-size: var(--t-small);
+    color: var(--text-2);
+}
+
+/* ---------------------------------------------------------------- hints and shortcuts */
+
+/* A note that belongs to a whole group rather than to one setting. */
 .info {
-    margin: var(--s1) 0 var(--s2) 0;
+    margin: var(--s2) var(--s1) 0 var(--s1);
     font-size: var(--t-small);
     color: var(--text-3);
     white-space: normal;
@@ -217,23 +299,14 @@
     flex-direction: row;
     align-items: center;
     flex-wrap: wrap;
-    margin: var(--s2) 0;
+    margin: var(--s4) 0 0 0;
 }
 
 .row .btn { margin: 0 var(--s2) 0 0; }
 
-.shortcut-row {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    padding: var(--s2) 0;
-    border-bottom-width: 1px;
-    border-color: var(--hairline);
-}
-
-.kbd {
+.vgc-kbd {
     flex-shrink: 0;
-    margin-left: var(--s4);
+    align-self: flex-end;
     padding: 2px var(--s2);
     border-width: 1px;
     border-color: var(--hairline-strong);

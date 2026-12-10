@@ -25,33 +25,38 @@ namespace VGC
 
         protected override void Build(VisualElement p)
         {
-            Group(p, "DEVICES", true);
-            _input = VgcDropdown.Create(p, "Input (your capture card's audio)", new List<string>(), 0, i =>
-            {
-                if (i == 0) App.Audio.SelectInput(null);
-                else if (i - 1 < App.Audio.Inputs.Count) App.Audio.SelectInput(App.Audio.Inputs[i - 1]);
-            });
-            _output = VgcDropdown.Create(p, "Output", new List<string>(), 0, i =>
-                App.Audio.SelectOutput(i <= 0 || i - 1 >= App.Audio.Outputs.Count ? (AudioDevice?)null : App.Audio.Outputs[i - 1]));
+            var devices = Group(p, "DEVICES");
+            _input = VgcDropdown.Create(
+                Setting(devices, "Input", "Your capture card's audio."), null, new List<string>(), 0, i =>
+                {
+                    if (i == 0) App.Audio.SelectInput(null);
+                    else if (i - 1 < App.Audio.Inputs.Count) App.Audio.SelectInput(App.Audio.Inputs[i - 1]);
+                });
+            _output = VgcDropdown.Create(
+                Setting(devices, "Output", "Where you hear it."), null, new List<string>(), 0, i =>
+                    App.Audio.SelectOutput(i <= 0 || i - 1 >= App.Audio.Outputs.Count ? (AudioDevice?)null : App.Audio.Outputs[i - 1]));
             _info = Hint(p, "");
 
-            Group(p, "LEVEL");
-            _volume = VgcSlider.Create(p, "Volume %", 0f, 100f, App.Audio.EffectiveVolume * 100f, 100f, "0",
-                v => App.Audio.SetVolume(v / 100f));
+            var level = Group(p, "LEVEL");
+            _volume = VgcSlider.Create(WideSetting(level, "Volume %"), null, 0f, 100f,
+                App.Audio.EffectiveVolume * 100f, 100f, "0", v => App.Audio.SetVolume(v / 100f));
 
-            Group(p, "LATENCY");
-            VgcSlider.Create(p, "Audio delay (ms)", AudioPassthrough.MinLatencyMs, AudioPassthrough.MaxLatencyMs,
-                S.latencyMs, 60f, "0", v =>
+            var latency = Group(p, "LATENCY");
+            VgcSlider.Create(
+                WideSetting(latency, "Audio delay (ms)", "Lower is less delay, but too low can crackle. 40–80 ms suits most cards."),
+                null, AudioPassthrough.MinLatencyMs, AudioPassthrough.MaxLatencyMs, S.latencyMs, 60f, "0", v =>
                 {
                     _pendingLatency = v;
                     _pendingLatencyAt = Time.unscaledTime;
                 });
-            Hint(p, "Lower = less delay, but too low can crackle. 40–80 ms works for most cards. Changes apply instantly.");
-            VgcSlider.Create(p, "Ring buffer (s)", 0.5f, 5f, S.bufferSeconds, 1f, "0.0", v =>
-            {
-                _pendingBuffer = v;
-                _pendingBufferAt = Time.unscaledTime;
-            });
+            VgcSlider.Create(
+                WideSetting(latency, "Ring buffer (s)", "How much audio is held back to ride out a hiccup."),
+                null, 0.5f, 5f, S.bufferSeconds, 1f, "0.0", v =>
+                {
+                    _pendingBuffer = v;
+                    _pendingBufferAt = Time.unscaledTime;
+                });
+            Hint(p, "Changes apply instantly.");
 
             TextButton(Row(p), "Resync audio now", () =>
             {
@@ -59,13 +64,13 @@ namespace VGC
                 App.ShowToast("Audio resynced.");
             });
 
-            Group(p, "ADVANCED");
-            var autoRestart = new VgcToggle("Restart audio periodically") { value = S.autoRestartAudio };
+            var advanced = Group(p, "ADVANCED");
+            var autoRestart = new VgcToggle(null) { value = S.autoRestartAudio };
             autoRestart.RegisterValueChangedCallback(e => App.Audio.SetAutoRestart(e.newValue, S.autoRestartMinutes));
-            p.Add(autoRestart);
-            VgcSlider.Create(p, "Every (minutes)", 1f, 120f, S.autoRestartMinutes, 30f, "0",
+            Setting(advanced, "Restart audio periodically",
+                "Only needed for devices whose clock drifts badly. Drift is corrected continuously anyway.").Add(autoRestart);
+            VgcSlider.Create(WideSetting(advanced, "Every (minutes)"), null, 1f, 120f, S.autoRestartMinutes, 30f, "0",
                 v => App.Audio.SetAutoRestart(S.autoRestartAudio, v));
-            Hint(p, "Only needed for devices whose clock drifts badly. Drift is corrected continuously anyway.");
         }
 
         /// <summary>Applies a debounced slider once the user has stopped moving it.</summary>

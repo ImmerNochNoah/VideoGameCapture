@@ -11,7 +11,7 @@ namespace VGC
     {
         /// <summary>
         /// Offered formats, largest first. The card picks the closest mode it supports, so
-        /// this is a request rather than a guarantee; the hint under Device reports what
+        /// this is a request rather than a guarantee; the hint under the card reports what
         /// actually arrived.
         /// </summary>
         static readonly (int w, int h)[] Resolutions =
@@ -27,17 +27,18 @@ namespace VGC
 
         protected override void Build(VisualElement p)
         {
-            Group(p, "CAPTURE DEVICE", true);
-            _device = VgcDropdown.Create(p, "Device", new List<string>(), 0, i =>
-            {
-                if (i == 0) App.Capture.SelectDevice("");
-                else if (i - 1 < App.Capture.DeviceNames.Length) App.Capture.SelectDevice(App.Capture.DeviceNames[i - 1]);
-                // else: the "(disconnected)" placeholder, keep waiting for that device
-            });
+            var device = Group(p, "CAPTURE DEVICE");
+            _device = VgcDropdown.Create(Setting(device, "Device", "The card or camera the picture comes from."),
+                null, new List<string>(), 0, i =>
+                {
+                    if (i == 0) App.Capture.SelectDevice("");
+                    else if (i - 1 < App.Capture.DeviceNames.Length) App.Capture.SelectDevice(App.Capture.DeviceNames[i - 1]);
+                    // else: the "(disconnected)" placeholder, keep waiting for that device
+                });
             _info = Hint(p, "");
 
-            Group(p, "FORMAT");
-            _resolution = VgcDropdown.Create(p, "Resolution", new List<string>(), 0, i =>
+            var format = Group(p, "FORMAT");
+            _resolution = VgcDropdown.Create(Setting(format, "Resolution"), null, new List<string>(), 0, i =>
             {
                 if (i < Resolutions.Length) App.Capture.SetFormat(Resolutions[i].w, Resolutions[i].h);
             });
@@ -49,26 +50,30 @@ namespace VGC
                 fpsLabels.Add(FpsChoices[i] + " fps");
                 if (FpsChoices[i] == S.captureFps) fpsIndex = i;
             }
-            _fps = VgcDropdown.Create(p, "Frame rate", fpsLabels, fpsIndex, i => App.Capture.SetFps(FpsChoices[i]));
-            Hint(p, "The card picks the closest format it supports; the line under Device shows what it actually delivers.");
+            _fps = VgcDropdown.Create(Setting(format, "Frame rate"), null, fpsLabels, fpsIndex,
+                i => App.Capture.SetFps(FpsChoices[i]));
+            Hint(p, "The card picks the closest format it supports; the line under Capture device shows what it actually delivers.");
             RefreshResolutionChoices();
 
-            Group(p, "SCALING");
-            VgcDropdown.Create(p, "Aspect ratio", new List<string> { "Auto (from source)", "16:9", "4:3" }, S.aspectMode, i =>
-            {
-                S.aspectMode = i;
-                Save();
-            });
-            VgcDropdown.Create(p, "Scaling", new List<string> { "Fit (letterbox)", "Fill (crop)", "Stretch", "Integer (pixel-perfect)" }, S.scaleMode, i =>
-            {
-                S.scaleMode = i;
-                Save();
-            });
-            VgcDropdown.Create(p, "Filtering", new List<string> { "Smooth (bilinear)", "Sharp (nearest, for retro)" }, S.filterMode, i =>
-            {
-                S.filterMode = i;
-                Save();
-            });
+            var scaling = Group(p, "SCALING");
+            VgcDropdown.Create(Setting(scaling, "Aspect ratio"), null,
+                new List<string> { "Auto (from source)", "16:9", "4:3" }, S.aspectMode, i =>
+                {
+                    S.aspectMode = i;
+                    Save();
+                });
+            VgcDropdown.Create(Setting(scaling, "Scaling", "How the picture fills a window of a different shape."), null,
+                new List<string> { "Fit (letterbox)", "Fill (crop)", "Stretch", "Integer (pixel-perfect)" }, S.scaleMode, i =>
+                {
+                    S.scaleMode = i;
+                    Save();
+                });
+            VgcDropdown.Create(Setting(scaling, "Filtering", "Sharp keeps the pixels of a retro console crisp."), null,
+                new List<string> { "Smooth (bilinear)", "Sharp (nearest, for retro)" }, S.filterMode, i =>
+                {
+                    S.filterMode = i;
+                    Save();
+                });
         }
 
         void RefreshResolutionChoices()

@@ -15,34 +15,56 @@ namespace VGC
 
         protected override void Build(VisualElement p)
         {
-            Group(p, "VIDEOGAMECAPTURE", true);
-            Hint(p, $"Version {Application.version} · Unity {Application.unityVersion} · {SystemInfo.graphicsDeviceType}");
+            var about = Group(p, "VIDEOGAMECAPTURE");
+            Setting(about, "Version").Add(Value(Application.version));
+            Setting(about, "Built with").Add(Value("Unity " + Application.unityVersion));
+            Setting(about, "Graphics").Add(Value(SystemInfo.graphicsDeviceType.ToString()));
 
-            Group(p, "UPDATES");
-            var auto = new VgcToggle("Check for updates on start") { value = S.checkForUpdates };
+            var updates = Group(p, "UPDATES");
+            var auto = new VgcToggle(null) { value = S.checkForUpdates };
             auto.RegisterValueChangedCallback(e =>
             {
                 S.checkForUpdates = e.newValue;
                 Save();
             });
-            p.Add(auto);
+            Setting(updates, "Check for updates on start",
+                "Asks GitHub for the latest release. The only network request this app makes.").Add(auto);
 
-            TextButton(Row(p), "Check now", () =>
+            var check = new Button(() =>
             {
                 SetHint(_updateInfo, "Checking…", "");
                 App.Updates.CheckNow();
-            });
+            })
+            { text = "Check now" };
+            check.AddToClassList("btn");
+            Setting(updates, "Check manually").Add(check);
             _updateInfo = Hint(p, "");
 
-            Group(p, "LINKS");
-            var links = Row(p);
-            TextButton(links, "GitHub", () => Application.OpenURL(VgcApp.GitHubUrl));
-            TextButton(links, "itch.io", () => Application.OpenURL(VgcApp.ItchUrl));
+            var links = Group(p, "LINKS");
+            Setting(links, "Source and releases").Add(Link("GitHub", VgcApp.GitHubUrl));
+            Setting(links, "Store page").Add(Link("itch.io", VgcApp.ItchUrl));
 
-            Group(p, "FILES");
-            TextButton(Row(p), "Open settings folder", () => VgcApp.OpenFolder(App.Settings.Folder));
+            var files = Group(p, "FILES");
+            var settings = new Button(() => VgcApp.OpenFolder(App.Settings.Folder)) { text = "Open folder" };
+            settings.AddToClassList("btn");
+            Setting(files, "Settings and log", "Delete settings.json here to see the first-run screen again.").Add(settings);
 
             Hint(p, "Free software under GPLv3. Audio by FMOD Studio (Firelight Technologies).");
+        }
+
+        /// <summary>A row that reports rather than sets, such as the version.</summary>
+        static Label Value(string text)
+        {
+            var l = new Label(text) { pickingMode = PickingMode.Ignore };
+            l.AddToClassList("vgc-row__value");
+            return l;
+        }
+
+        static Button Link(string text, string url)
+        {
+            var b = new Button(() => Application.OpenURL(url)) { text = text };
+            b.AddToClassList("btn");
+            return b;
         }
 
         /// <summary>Reports the result of a check the user started.</summary>

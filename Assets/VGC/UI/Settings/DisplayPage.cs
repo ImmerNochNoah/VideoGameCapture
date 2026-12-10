@@ -17,34 +17,39 @@ namespace VGC
 
         protected override void Build(VisualElement p)
         {
-            Group(p, "PERFORMANCE", true);
-            VgcDropdown.Create(p, "Presentation", new List<string> { "Low latency (recommended)", "Smooth (V-Sync)" },
+            var perf = Group(p, "PERFORMANCE");
+            VgcDropdown.Create(
+                Setting(perf, "Presentation", "Low latency shows each frame the moment it arrives. Use Smooth if you see tearing."),
+                null, new List<string> { "Low latency (recommended)", "Smooth (V-Sync)" },
                 S.presentationMode, i => App.Display.SetPresentationMode((PresentationMode)i));
-            Hint(p, "Low latency shows each frame the moment it arrives. Use Smooth if you see tearing.");
 
-            Group(p, "WINDOW");
-            _fullscreen = new VgcToggle("Fullscreen") { value = Screen.fullScreen };
+            var window = Group(p, "WINDOW");
+
+            _fullscreen = new VgcToggle(null) { value = Screen.fullScreen };
             _fullscreen.RegisterValueChangedCallback(e => App.Display.ApplyFullscreen(e.newValue));
-            p.Add(_fullscreen);
+            Setting(window, "Fullscreen", "F11, F5 or a double-click on the picture.").Add(_fullscreen);
 
-            VgcSlider.Create(p, "Hide controls after (s)", 1f, 10f, S.autoHideSeconds, 2.5f, "0.0", v =>
-            {
-                S.autoHideSeconds = v;
-                Save();
-            });
+            VgcSlider.Create(
+                WideSetting(window, "Hide controls after (s)", "How long the dock and status stay up once you stop moving the mouse."),
+                null, 1f, 10f, S.autoHideSeconds, 2.5f, "0.0", v =>
+                {
+                    S.autoHideSeconds = v;
+                    Save();
+                });
 
-            _stats = new VgcToggle("Show performance stats (F3)") { value = S.showStats };
+            _stats = new VgcToggle(null) { value = S.showStats };
             _stats.RegisterValueChangedCallback(e =>
             {
                 S.showStats = e.newValue;
                 Save();
                 StatsToggled?.Invoke(e.newValue);
             });
-            p.Add(_stats);
+            Setting(window, "Show performance stats", "Frame times, capture rate and audio drift. F3.").Add(_stats);
 
-            Group(p, "SCREENSHOTS");
-            Hint(p, "Screenshots are saved at the capture's full resolution, without any menus.");
-            TextButton(Row(p), "Open screenshots folder", () => VgcApp.OpenFolder(App.Screenshots.Folder));
+            var shots = Group(p, "SCREENSHOTS");
+            var open = new Button(() => VgcApp.OpenFolder(App.Screenshots.Folder)) { text = "Open folder" };
+            open.AddToClassList("btn");
+            Setting(shots, "Saved files", "At the capture's full resolution, without any menus.").Add(open);
         }
 
         /// <summary>

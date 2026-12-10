@@ -10,19 +10,9 @@ namespace VGC
     {
         protected override void Build(VisualElement p)
         {
-            Group(p, "KEYBOARD & MOUSE", true);
+            var group = Group(p, "KEYBOARD & MOUSE");
             foreach (var (keys, action) in HotkeyService.Bindings)
-            {
-                var row = new VisualElement { pickingMode = PickingMode.Ignore };
-                row.AddToClassList("shortcut-row");
-                row.Add(new Label(action) { pickingMode = PickingMode.Ignore });
-
-                var kbd = new Label(keys) { pickingMode = PickingMode.Ignore };
-                kbd.AddToClassList("kbd");
-                row.Add(kbd);
-
-                p.Add(row);
-            }
+                Setting(group, action).Add(new Kbd(keys));
         }
     }
 }
