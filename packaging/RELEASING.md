@@ -4,7 +4,7 @@
 
 ## One-time setup
 
-1. **Commit FMOD.** Import *FMOD for Unity 2.02* in the Editor (Assets → Import Package → Custom Package) and commit `Assets/Plugins/FMOD`. The cloud build can't download it for you.
+1. **Commit FMOD.** Import *FMOD for Unity 2.03* in the Editor (Assets → Import Package → Custom Package) and commit `Assets/Plugins/FMOD`. The cloud build can't download it for you.
 2. **Get a Unity license file.** Sign in to Unity Hub on your PC with a Personal (free) license. Hub writes the license to:
    - Windows: `C:\ProgramData\Unity\Unity_lic.ulf`
    - Linux: `~/.local/share/unity3d/Unity/Unity_lic.ulf`

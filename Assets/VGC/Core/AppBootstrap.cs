@@ -13,7 +13,7 @@ namespace VGC
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
         {
-            if (Object.FindObjectOfType<VgcApp>() != null) return;
+            if (Object.FindAnyObjectByType<VgcApp>() != null) return;
 
             var root = new GameObject("VGC");
             Object.DontDestroyOnLoad(root);
